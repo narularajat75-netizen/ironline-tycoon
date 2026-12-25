@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+ios/
+android/
+.wrangler/
+coverage/

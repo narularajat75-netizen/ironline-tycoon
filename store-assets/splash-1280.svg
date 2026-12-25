@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280" width="1280" height="1280" role="img" aria-label="Ironline Tycoon Splash Screen Emblem">
+  <defs>
+    <!-- Seamless #0b1826 radial atmosphere matching capacitor.config.ts -->
+    <radialGradient id="bgGlow" cx="0.5" cy="0.44" r="0.46">
+      <stop offset="0%" stop-color="#1e4970" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#132b45" stop-opacity="0.45"/>
+      <stop offset="78%" stop-color="#0d1e30" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="brassAmbient" cx="0.5" cy="0.41" r="0.28">
+      <stop offset="0%" stop-color="#f5b83d" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#e08a1e" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="medallionSky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#102b47"/>
+      <stop offset="38%" stop-color="#2c7ec0"/>
+      <stop offset="72%" stop-color="#7bc6f0"/>
+      <stop offset="100%" stop-color="#dff4ff"/>
+    </linearGradient>
+
+    <radialGradient id="medallionSun" cx="0.7" cy="0.34" r="0.52">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#ffe08a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7bc6f0" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="brassDiag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="28%" stop-color="#ffe08a"/>
+      <stop offset="60%" stop-color="#f5b83d"/>
+      <stop offset="88%" stop-color="#e08a1e"/>
+      <stop offset="100%" stop-color="#9e5608"/>
+    </linearGradient>
+
+    <linearGradient id="brassVert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="34%" stop-color="#ffe08a"/>
+      <stop offset="70%" stop-color="#f5b83d"/>
+      <stop offset="100%" stop-color="#c97310"/>
+    </linearGradient>
+
+    <linearGradient id="brassHoriz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9e5608"/>
+      <stop offset="28%" stop-color="#f5b83d"/>
+      <stop offset="50%" stop-color="#fff8d6"/>
+      <stop offset="72%" stop-color="#e08a1e"/>
+      <stop offset="100%" stop-color="#8c4a06"/>
+    </linearGradient>
+
+    <linearGradient id="crimsonGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="32%" stop-color="#ef4444"/>
+      <stop offset="74%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#6b1010"/>
+    </linearGradient>
+
+    <linearGradient id="smokeboxGrad" x1="0.2" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#3a5570"/>
+      <stop offset="35%" stop-color="#1b3147"/>
+      <stop offset="100%" stop-color="#091522"/>
+    </linearGradient>
+
+    <linearGradient id="lampBeam" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#ffe08a" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#f5b83d" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="trackRule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#f5b83d"/>
+      <stop offset="78%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="coinFace" cx="0.35" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="45%" stop-color="#ffe08a"/>
+      <stop offset="100%" stop-color="#d97b14"/>
+    </radialGradient>
+
+    <clipPath id="medallionClip">
+      <circle cx="640" cy="516" r="190"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. Pure #0b1826 base matching capacitor.config.ts -->
+  <rect x="0" y="0" width="1280" height="1280" fill="#0b1826"/>
+  <rect x="0" y="0" width="1280" height="1280" fill="url(#bgGlow)"/>
+  <rect x="0" y="0" width="1280" height="1280" fill="url(#brassAmbient)"/>
+
+  <!-- 2. Precision Brass Compass / Gauge Outer Rings -->
+  <g transform="translate(640 516)">
+    <!-- Subtle outer dashed dial ring -->
+    <circle cx="0" cy="0" r="256" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 14" opacity="0.28"/>
+    <circle cx="0" cy="0" r="236" fill="none" stroke="#f5b83d" stroke-width="1.8" opacity="0.22"/>
+    <!-- Cardinal diamond pips -->
+    <polygon points="0,-244 8,-236 0,-228 -8,-236" fill="#ffe08a" opacity="0.7"/>
+    <polygon points="0,228 8,236 0,244 -8,236" fill="#ffe08a" opacity="0.7"/>
+
+    <!-- Winged Rail Empire Crest extending symmetrically behind medallion -->
+    <g id="crestWings">
+      <!-- Left wings -->
+      <path d="M -178 -42 L -368 -74 L -330 -34 L -352 -22 L -290 6 L -314 16 L -246 42 L -184 36 Z" fill="url(#brassDiag)" stroke="#071019" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M -204 -26 L -326 -48" stroke="#fff8d6" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      <path d="M -204 2 L -296 -4" stroke="#fff8d6" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <path d="M -204 24 L -260 24" stroke="#9e5608" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+      <!-- Right wings -->
+      <path d="M 178 -42 L 368 -74 L 330 -34 L 352 -22 L 290 6 L 314 16 L 246 42 L 184 36 Z" fill="url(#brassDiag)" stroke="#071019" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 204 -26 L 326 -48" stroke="#fff8d6" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      <path d="M 204 2 L 296 -4" stroke="#fff8d6" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 204 24 L 260 24" stroke="#9e5608" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+    </g>
+
+    <!-- Heavy Sculpted Medallion Frame -->
+    <circle cx="0" cy="0" r="214" fill="#071019" opacity="0.8"/>
+    <circle cx="0" cy="0" r="208" fill="none" stroke="url(#brassDiag)" stroke-width="18"/>
+    <circle cx="0" cy="0" r="196" fill="none" stroke="#fff8d6" stroke-width="2.5" opacity="0.65"/>
+    <circle cx="0" cy="0" r="192" fill="#0b1826"/>
+  </g>
+
+  <!-- 3. Inside Medallion: Hero Oakridge Valley Steam Locomotive Scene -->
+  <g clip-path="url(#medallionClip)">
+    <!-- Sky & Sun -->
+    <rect x="440" y="316" width="400" height="400" fill="url(#medallionSky)"/>
+    <circle cx="728" cy="434" r="150" fill="url(#medallionSun)"/>
+    <circle cx="728" cy="434" r="34" fill="#fffbeb" opacity="0.92"/>
+
+    <!-- Layered Oakridge Mountains & Pines -->
+    <path d="M 440 568 L 515 478 L 580 532 L 668 468 L 758 530 L 840 492 L 840 720 L 440 720 Z" fill="#2c6f94"/>
+    <path d="M 440 590 Q 560 520 695 575 T 840 558 L 840 720 L 440 720 Z" fill="#215c42"/>
+    <g fill="#16422f">
+      <polygon points="484,548 506,608 462,608"/>
+      <polygon points="524,536 546,604 502,604"/>
+      <polygon points="776,530 798,596 754,596"/>
+    </g>
+
+    <!-- Stone Viaduct & Diagonal Rails -->
+    <path d="M 435 612 Q 610 605 845 668 L 845 725 L 435 725 Z" fill="#a8947b"/>
+    <path d="M 480 725 L 480 656 A 28 28 0 0 1 536 660 L 536 725 Z" fill="#0b1826" opacity="0.82"/>
+    <path d="M 568 725 L 568 668 A 32 32 0 0 1 632 678 L 632 725 Z" fill="#0b1826" opacity="0.82"/>
+    <path d="M 672 725 L 672 688 A 34 34 0 0 1 740 700 L 740 725 Z" fill="#0b1826" opacity="0.82"/>
+    <path d="M 435 604 Q 615 596 845 660" fill="none" stroke="url(#brassHoriz)" stroke-width="8"/>
+    <path d="M 435 592 Q 620 586 845 650" fill="none" stroke="#1e293b" stroke-width="18"/>
+    <path d="M 435 590 Q 620 584 845 648" fill="none" stroke="#cbd5e1" stroke-width="5"/>
+
+    <!-- Billowing Fluffy Steam Plume (opaque crisp cloud) -->
+    <g fill="#cde5f7">
+      <circle cx="510" cy="416" r="37"/>
+      <circle cx="554" cy="400" r="43"/>
+      <circle cx="602" cy="406" r="37"/>
+      <circle cx="638" cy="428" r="29"/>
+      <circle cx="656" cy="448" r="21"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="512" cy="406" r="35"/>
+      <circle cx="556" cy="390" r="41"/>
+      <circle cx="604" cy="396" r="35"/>
+      <circle cx="640" cy="420" r="27"/>
+      <circle cx="658" cy="440" r="19"/>
+    </g>
+    <ellipse cx="566" cy="376" rx="22" ry="11" fill="#fffbeb" opacity="0.9"/>
+
+    <!-- Miniature Hero Crimson-and-Brass Steam Locomotive -->
+    <g transform="translate(466 436)">
+      <!-- Headlamp beam -->
+      <polygon points="222,42 380,104 380,224 208,62" fill="url(#lampBeam)"/>
+
+      <!-- Cab -->
+      <path d="M 18 46 L 94 34 L 100 144 L 22 134 Z" fill="url(#crimsonGrad)" stroke="#5c0d0d" stroke-width="3"/>
+      <rect x="34" y="54" width="32" height="34" rx="7" fill="#ffe08a" stroke="url(#brassDiag)" stroke-width="4" transform="skewY(-4)"/>
+      <path d="M 6 48 Q 52 18 108 32 L 106 42 Q 52 30 10 56 Z" fill="#13263a"/>
+      <path d="M 6 48 Q 52 20 106 33" fill="none" stroke="url(#brassHoriz)" stroke-width="4.5"/>
+
+      <!-- Wheels -->
+      <g>
+        <circle cx="52" cy="156" r="28" fill="#1e293b" stroke="#cbd5e1" stroke-width="5"/>
+        <circle cx="52" cy="156" r="20" fill="#b91c1c"/>
+        <circle cx="52" cy="156" r="8" fill="url(#brassDiag)"/>
+
+        <circle cx="106" cy="172" r="31" fill="#1e293b" stroke="#cbd5e1" stroke-width="5"/>
+        <circle cx="106" cy="172" r="22" fill="#dc2626"/>
+        <circle cx="106" cy="172" r="9" fill="url(#brassDiag)"/>
+
+        <circle cx="160" cy="190" r="24" fill="#1e293b" stroke="#cbd5e1" stroke-width="4.5"/>
+        <circle cx="160" cy="190" r="16" fill="#dc2626"/>
+        <circle cx="160" cy="190" r="7" fill="url(#brassDiag)"/>
+
+        <line x1="54" y1="162" x2="158" y2="192" stroke="url(#brassHoriz)" stroke-width="6" stroke-linecap="round"/>
+      </g>
+
+      <!-- Crimson Cylindrical Boiler -->
+      <path d="M 88 50 L 204 42 C 246 42, 260 118, 214 142 L 84 122 C 70 96, 74 62, 88 50 Z" fill="url(#crimsonGrad)" stroke="#5c0d0d" stroke-width="3"/>
+      <path d="M 96 60 L 184 54" stroke="#ff9a9a" stroke-width="7" stroke-linecap="round" opacity="0.6"/>
+      <path d="M 124 47 C 110 74, 110 106, 122 128 L 134 130 C 122 108, 122 74, 136 46 Z" fill="url(#brassVert)"/>
+      <path d="M 164 44 C 150 74, 150 110, 162 134 L 174 136 C 162 112, 162 74, 176 43 Z" fill="url(#brassVert)"/>
+
+      <!-- Dome & Funnel -->
+      <path d="M 128 47 C 128 24, 160 24, 160 47 Z" fill="url(#brassDiag)"/>
+      <path d="M 186 44 L 180 6 L 218 4 L 212 44 Z" fill="#13263a"/>
+      <path d="M 174 4 C 174 -8, 224 -10, 224 2 L 218 12 L 180 12 Z" fill="url(#brassHoriz)"/>
+
+      <!-- Smokebox Face -->
+      <ellipse cx="212" cy="96" rx="48" ry="52" fill="#0f1f30" stroke="url(#brassDiag)" stroke-width="9"/>
+      <circle cx="214" cy="98" r="14" fill="url(#brassDiag)"/>
+      <polygon points="214,89 221,98 214,107 207,98" fill="#b91c1c"/>
+
+      <!-- Buffer Beam & Cowcatcher -->
+      <path d="M 160 138 L 274 148 L 274 176 L 160 162 Z" fill="url(#crimsonGrad)" stroke="#5c0d0d" stroke-width="2.5"/>
+      <path d="M 166 164 L 270 174 L 284 206 L 218 224 L 164 196 Z" fill="#1e293b"/>
+      <g stroke="url(#brassDiag)" stroke-width="5" stroke-linecap="round">
+        <line x1="218" y1="170" x2="218" y2="220"/>
+        <line x1="196" y1="167" x2="188" y2="210"/>
+        <line x1="242" y1="172" x2="254" y2="214"/>
+      </g>
+
+      <!-- Glowing Brass Headlamp -->
+      <circle cx="214" cy="42" r="18" fill="url(#brassDiag)"/>
+      <circle cx="214" cy="42" r="11" fill="#ffffff"/>
+      <path d="M 214 10 L 218 38 L 246 42 L 218 46 L 214 74 L 210 46 L 182 42 L 210 38 Z" fill="#fffbeb" opacity="0.9"/>
+    </g>
+
+    <!-- Joyful Golden Coins inside medallion -->
+    <g transform="translate(756 544) rotate(14) scale(0.55)">
+      <ellipse cx="-4" cy="4" rx="34" ry="38" fill="#9e5608"/>
+      <ellipse cx="0" cy="0" rx="34" ry="38" fill="url(#coinFace)" stroke="#7c3e05" stroke-width="4"/>
+      <polygon points="0,-16 12,0 0,16 -12,0" fill="#fff8d6"/>
+    </g>
+    <g transform="translate(744 472) rotate(-18) scale(0.38)">
+      <ellipse cx="-4" cy="4" rx="34" ry="38" fill="#9e5608"/>
+      <ellipse cx="0" cy="0" rx="34" ry="38" fill="url(#coinFace)" stroke="#7c3e05" stroke-width="4"/>
+    </g>
+    <path d="M 786 488 L 790 500 L 802 504 L 790 508 L 786 520 L 782 508 L 770 504 L 782 500 Z" fill="#fff8d6"/>
+  </g>
+
+  <!-- 4. Perimeter Brass Rivets on Medallion -->
+  <g transform="translate(640 516)" fill="#fff8d6">
+    <circle cx="0" cy="-208" r="5"/>
+    <circle cx="147" cy="-147" r="4.5"/>
+    <circle cx="208" cy="0" r="5"/>
+    <circle cx="147" cy="147" r="4.5"/>
+    <circle cx="0" cy="208" r="5"/>
+    <circle cx="-147" cy="147" r="4.5"/>
+    <circle cx="-208" cy="0" r="5"/>
+    <circle cx="-147" cy="-147" r="4.5"/>
+  </g>
+
+  <!-- 5. Crisp Accent Sparkles Floating Outside Emblem -->
+  <g>
+    <path d="M 392 346 L 398 364 L 416 370 L 398 376 L 392 394 L 386 376 L 368 370 L 386 364 Z" fill="#ffe08a"/>
+    <path d="M 896 364 L 901 378 L 915 383 L 901 388 L 896 402 L 891 388 L 877 383 L 891 378 Z" fill="#38bdf8"/>
+    <path d="M 936 602 L 941 614 L 953 618 L 941 622 L 936 634 L 931 622 L 919 618 L 931 614 Z" fill="#22c55e"/>
+    <circle cx="348" cy="616" r="5" fill="#38bdf8" opacity="0.8"/>
+    <circle cx="852" cy="304" r="4.5" fill="#ffe08a" opacity="0.85"/>
+    <circle cx="448" cy="288" r="4" fill="#f8fafc" opacity="0.65"/>
+  </g>
+
+  <!-- 6. Bold Centered Brand Wordmark -->
+  <g id="wordmark" transform="translate(640 830)">
+    <!-- "IRONLINE" sculpted warm brass display text -->
+    <text x="0" y="4" text-anchor="middle"
+      font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+      font-size="108" font-weight="900" letter-spacing="8"
+      fill="#071019" stroke="#071019" stroke-width="18" stroke-linejoin="round" opacity="0.9">IRONLINE</text>
+    <text x="0" y="2" text-anchor="middle"
+      font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+      font-size="108" font-weight="900" letter-spacing="8"
+      fill="#7c3e05" stroke="#451a03" stroke-width="6" stroke-linejoin="round">IRONLINE</text>
+    <text x="0" y="-2" text-anchor="middle"
+      font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+      font-size="108" font-weight="900" letter-spacing="8"
+      fill="url(#brassVert)">IRONLINE</text>
+
+    <!-- "TYCOON" crisp high-contrast off-white with flanking brass track rules -->
+    <rect x="-318" y="51" width="96" height="4" rx="2" fill="url(#brassHoriz)" opacity="0.88"/>
+    <rect x="222" y="51" width="96" height="4" rx="2" fill="url(#brassHoriz)" opacity="0.88"/>
+    <text x="8" y="70" text-anchor="middle"
+      font-family="'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+      font-size="50" font-weight="900" letter-spacing="16"
+      fill="#f8fafc">TYCOON</text>
+
+    <!-- "RAIL EMPIRE" elevated slate pill badge -->
+    <g transform="translate(0 128)">
+      <rect x="-164" y="-24" width="328" height="48" rx="24" fill="#13263a" stroke="#23415f" stroke-width="2.5"/>
+      <circle cx="-128" cy="0" r="5.5" fill="#22c55e"/>
+      <text x="0" y="8" text-anchor="middle"
+        font-family="'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="22" font-weight="800" letter-spacing="6"
+        fill="#38bdf8">RAIL EMPIRE</text>
+      <circle cx="128" cy="0" r="5.5" fill="#f5b83d"/>
+    </g>
+
+    <!-- Gradient accent rail-divider line beneath -->
+    <rect x="-240" y="182" width="480" height="5" rx="2.5" fill="url(#trackRule)"/>
+  </g>
+</svg>

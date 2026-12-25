@@ -1,0 +1,58 @@
+name: Build Android APK & AAB (Capacitor Cloud Build)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+
+      - name: Build web bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add Capacitor Android project & sync
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor/status-bar @capacitor/haptics
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Lock portrait orientation & generate icons if resources exist
+        run: |
+          npm install --no-save @capacitor/assets || true
+          if [ -f "resources/icon.png" ] && [ -f "resources/splash.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#0b1826' --splashBackgroundColor '#0b1826' || true
+          fi
+
+      - name: Build debug APK (installable directly on your Android phone!)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Build unsigned release AAB (ready for Play Store signing)
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload testable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironline-tycoon-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Play Store AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironline-tycoon-android-release-aab
+          path: android/app/build/outputs/bundle/release/app-release-unsigned.aab
+          if-no-files-found: warn

@@ -1,0 +1,547 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500" role="img" aria-label="Ironline Tycoon Google Play Feature Graphic">
+  <defs>
+    <!-- 4-Era Panoramic Sky Gradients -->
+    <linearGradient id="skyOak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e6ba8"/>
+      <stop offset="45%" stop-color="#7bc6f0"/>
+      <stop offset="100%" stop-color="#dff4ff"/>
+    </linearGradient>
+    <linearGradient id="skyRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c25525"/>
+      <stop offset="50%" stop-color="#f59e62"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="skyAlp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="48%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="skyNeo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1826"/>
+      <stop offset="42%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+
+    <!-- Soft crossfade masks between era skies -->
+    <linearGradient id="blendOakRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- Top navy scrim so the title emblem reads with effortless contrast -->
+    <linearGradient id="topScrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1826" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#0b1826" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Bottom navy deck apron for era pills -->
+    <linearGradient id="botScrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1826" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#0b1826" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <!-- Biome Terrain Gradients -->
+    <linearGradient id="oakHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b7552"/>
+      <stop offset="100%" stop-color="#123626"/>
+    </linearGradient>
+    <linearGradient id="redMesa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d96b38"/>
+      <stop offset="55%" stop-color="#b4532a"/>
+      <stop offset="100%" stop-color="#6e2c14"/>
+    </linearGradient>
+    <linearGradient id="alpPeak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="neoTower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2e1a61"/>
+      <stop offset="100%" stop-color="#0b1826"/>
+    </linearGradient>
+
+    <!-- Brass & Brand Gradients -->
+    <linearGradient id="brassTitle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="32%" stop-color="#ffe08a"/>
+      <stop offset="68%" stop-color="#f5b83d"/>
+      <stop offset="100%" stop-color="#d97b14"/>
+    </linearGradient>
+    <linearGradient id="brassDiag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="50%" stop-color="#f5b83d"/>
+      <stop offset="100%" stop-color="#b86b0e"/>
+    </linearGradient>
+    <linearGradient id="crimsonGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="45%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="dieselTeal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="55%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0b3f3c"/>
+    </linearGradient>
+    <linearGradient id="bulletWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="maglevBody" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#e879f9"/>
+      <stop offset="80%" stop-color="#c026d3"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="plasmaTrail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="progLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f5b83d"/>
+      <stop offset="34%" stop-color="#f59e62"/>
+      <stop offset="66%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <!-- Soft Glows -->
+    <radialGradient id="oakSun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#ffe08a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7bc6f0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="redSun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#f59e62" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neoGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coinFace" cx="0.35" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="45%" stop-color="#ffe08a"/>
+      <stop offset="100%" stop-color="#d97b14"/>
+    </radialGradient>
+    <radialGradient id="titleHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#f5b83d" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#0b1826" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0b1826" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Diagonal feathered clip paths for smooth 4-era landscape progression -->
+    <clipPath id="clipOak"><polygon points="0,0 296,0 248,500 0,500"/></clipPath>
+    <clipPath id="clipRed"><polygon points="260,0 546,0 498,500 212,500"/></clipPath>
+    <clipPath id="clipAlp"><polygon points="510,0 798,0 750,500 462,500"/></clipPath>
+    <clipPath id="clipNeo"><polygon points="762,0 1024,0 1024,500 714,500"/></clipPath>
+
+    <clipPath id="frameClip"><rect x="0" y="0" width="1024" height="500"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <!-- ====== 1. PANORAMIC 4-ERA SKY & LANDSCAPES ====== -->
+
+    <!-- ERA 1: OAKRIDGE VALLEY (Steam) -->
+    <g clip-path="url(#clipOak)">
+      <rect x="0" y="0" width="320" height="500" fill="url(#skyOak)"/>
+      <circle cx="96" cy="214" r="95" fill="url(#oakSun)"/>
+      <circle cx="96" cy="214" r="26" fill="#fffbeb" opacity="0.92"/>
+      <!-- Far mountain & pine valley -->
+      <path d="M 0 320 L 65 245 L 140 290 L 210 232 L 295 288 L 295 500 L 0 500 Z" fill="#3a89a8" opacity="0.72"/>
+      <path d="M 0 335 Q 115 268 295 315 L 295 500 L 0 500 Z" fill="url(#oakHill)"/>
+      <!-- Crisp Oakridge pine trees -->
+      <g fill="#194d36">
+        <polygon points="24,290 48,358 0,358"/>
+        <polygon points="62,276 88,355 36,355"/>
+        <polygon points="186,282 212,355 160,355"/>
+        <polygon points="224,296 246,355 202,355"/>
+      </g>
+      <g fill="#2b7552">
+        <polygon points="24,274 42,324 6,324"/>
+        <polygon points="62,256 82,314 42,314"/>
+        <polygon points="186,264 206,318 166,318"/>
+      </g>
+      <!-- Warm timber depot silhouette -->
+      <rect x="112" y="294" width="44" height="32" fill="#7c4a2d"/>
+      <polygon points="104,296 134,274 164,296" fill="#991b1b"/>
+      <rect x="122" y="304" width="9" height="10" fill="#ffe08a"/>
+      <rect x="137" y="304" width="9" height="10" fill="#ffe08a"/>
+    </g>
+
+    <!-- ERA 2: REDROCK CANYON (Diesel) -->
+    <g clip-path="url(#clipRed)">
+      <rect x="200" y="0" width="360" height="500" fill="url(#skyRed)"/>
+      <circle cx="390" cy="205" r="105" fill="url(#redSun)"/>
+      <circle cx="390" cy="205" r="30" fill="#fff7d6" opacity="0.88"/>
+      <!-- Terracotta mesas -->
+      <path d="M 210 345 L 255 270 L 325 270 L 348 310 L 395 310 L 420 250 L 495 250 L 535 335 L 550 500 L 210 500 Z" fill="url(#redMesa)"/>
+      <!-- Sunlit mesa top strata -->
+      <rect x="255" y="270" width="70" height="7" fill="#f59e62" opacity="0.8"/>
+      <rect x="420" y="250" width="75" height="8" fill="#fde68a" opacity="0.72"/>
+      <!-- Lower canyon floor -->
+      <path d="M 205 385 Q 360 350 550 380 L 550 500 L 205 500 Z" fill="#7c2d12"/>
+    </g>
+
+    <!-- ERA 3: ALPINE EXPRESS (Electric) -->
+    <g clip-path="url(#clipAlp)">
+      <rect x="455" y="0" width="355" height="500" fill="url(#skyAlp)"/>
+      <!-- Snow-capped alpine peaks -->
+      <path d="M 455 340 L 535 220 L 605 295 L 675 200 L 758 290 L 805 242 L 810 500 L 455 500 Z" fill="url(#alpPeak)"/>
+      <!-- Crisp bright snow faces -->
+      <polygon points="535,220 568,256 544,264 528,248 506,266" fill="#f8fafc"/>
+      <polygon points="675,200 718,246 688,254 666,238 640,256" fill="#ffffff"/>
+      <polygon points="675,200 678,248 640,256" fill="#e0f2fe" opacity="0.85"/>
+      <!-- Lower glacial slope -->
+      <path d="M 455 385 Q 630 335 810 380 L 810 500 L 455 500 Z" fill="#1e3a5f"/>
+      <!-- Overhead electric catenary masts & wires -->
+      <g stroke="#cbd5e1" stroke-width="2.5" opacity="0.9">
+        <line x1="518" y1="262" x2="518" y2="338"/>
+        <line x1="518" y1="268" x2="546" y2="274"/>
+        <line x1="646" y1="252" x2="646" y2="336"/>
+        <line x1="646" y1="258" x2="674" y2="264"/>
+        <line x1="485" y1="274" x2="778" y2="266" stroke="#38bdf8" stroke-width="1.8" opacity="0.75"/>
+      </g>
+    </g>
+
+    <!-- ERA 4: NEO-TOKYO MEGACITY (Maglev) -->
+    <g clip-path="url(#clipNeo)">
+      <rect x="705" y="0" width="320" height="500" fill="url(#skyNeo)"/>
+      <circle cx="910" cy="240" r="155" fill="url(#neoGlow)"/>
+      <!-- Twinkling twilight stars -->
+      <g fill="#f8fafc" opacity="0.7">
+        <circle cx="810" cy="142" r="1.5"/>
+        <circle cx="888" cy="118" r="2"/>
+        <circle cx="964" cy="150" r="1.4"/>
+        <circle cx="998" cy="186" r="1.8"/>
+      </g>
+      <!-- Neon skyscraper silhouettes -->
+      <rect x="748" y="210" width="44" height="220" fill="url(#neoTower)"/>
+      <rect x="802" y="168" width="52" height="260" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.35"/>
+      <rect x="862" y="205" width="48" height="220" fill="url(#neoTower)"/>
+      <rect x="916" y="148" width="56" height="280" fill="#1a1545" stroke="#e879f9" stroke-width="1.2" stroke-opacity="0.4"/>
+      <rect x="978" y="192" width="46" height="238" fill="url(#neoTower)"/>
+      <!-- Glowing antenna spires -->
+      <line x1="944" y1="112" x2="944" y2="148" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="944" cy="112" r="4" fill="#38bdf8"/>
+      <line x1="828" y1="142" x2="828" y2="168" stroke="#e879f9" stroke-width="2"/>
+      <circle cx="828" cy="142" r="3" fill="#e879f9"/>
+      <!-- Neon skyscraper window bands -->
+      <g fill="#38bdf8" opacity="0.75">
+        <rect x="812" y="186" width="32" height="3.5"/>
+        <rect x="812" y="202" width="22" height="3.5"/>
+        <rect x="812" y="218" width="32" height="3.5"/>
+        <rect x="926" y="168" width="36" height="4"/>
+        <rect x="926" y="188" width="24" height="4"/>
+        <rect x="926" y="228" width="36" height="4"/>
+        <rect x="988" y="212" width="26" height="3.5"/>
+      </g>
+      <g fill="#f472b6" opacity="0.82">
+        <rect x="758" y="232" width="24" height="3.5"/>
+        <rect x="758" y="252" width="16" height="3.5"/>
+        <rect x="872" y="226" width="28" height="3.5"/>
+        <rect x="926" y="208" width="30" height="4"/>
+        <rect x="988" y="234" width="20" height="3.5"/>
+      </g>
+      <!-- Vertical glowing neon sign accent -->
+      <rect x="845" y="198" width="6" height="62" rx="3" fill="#38bdf8" opacity="0.9"/>
+      <rect x="962" y="176" width="6" height="74" rx="3" fill="#e879f9" opacity="0.9"/>
+    </g>
+
+    <!-- Soft luminous angled seam slashes uniting the 4 eras -->
+    <g stroke-linecap="round">
+      <line x1="278" y1="0" x2="230" y2="500" stroke="#ffe08a" stroke-width="3" opacity="0.65"/>
+      <line x1="528" y1="0" x2="480" y2="500" stroke="#ffffff" stroke-width="3" opacity="0.58"/>
+      <line x1="780" y1="0" x2="732" y2="500" stroke="#38bdf8" stroke-width="3.5" opacity="0.72"/>
+    </g>
+
+    <!-- ====== 2. UNIFIED CONTINUOUS SWEEPING VIADUCT ====== -->
+    <!-- Viaduct sub-structures styled per era -->
+    <!-- Stone arches (Oakridge) -->
+    <g clip-path="url(#clipOak)">
+      <path d="M 0 364 L 270 344 L 270 500 L 0 500 Z" fill="#a8947b"/>
+      <path d="M 22 500 L 22 406 A 32 32 0 0 1 86 402 L 86 500 Z" fill="#0b1826" opacity="0.82"/>
+      <path d="M 116 500 L 116 400 A 32 32 0 0 1 180 395 L 180 500 Z" fill="#0b1826" opacity="0.82"/>
+      <path d="M 206 500 L 206 392 A 28 28 0 0 1 262 390 L 262 500 Z" fill="#0b1826" opacity="0.82"/>
+    </g>
+    <!-- Steel trestle bridge (Redrock) -->
+    <g clip-path="url(#clipRed)">
+      <rect x="210" y="344" width="320" height="16" fill="#475569"/>
+      <g stroke="#334155" stroke-width="7">
+        <line x1="286" y1="356" x2="262" y2="500"/>
+        <line x1="336" y1="354" x2="360" y2="500"/>
+        <line x1="406" y1="350" x2="382" y2="500"/>
+        <line x1="456" y1="348" x2="480" y2="500"/>
+      </g>
+      <g stroke="#64748b" stroke-width="3">
+        <line x1="274" y1="418" x2="348" y2="418"/>
+        <line x1="278" y1="382" x2="344" y2="418"/>
+        <line x1="394" y1="418" x2="468" y2="418"/>
+        <line x1="398" y1="382" x2="464" y2="418"/>
+      </g>
+    </g>
+    <!-- Crisp concrete viaduct (Alpine) -->
+    <g clip-path="url(#clipAlp)">
+      <path d="M 465 344 L 810 340 L 810 500 L 465 500 Z" fill="#cbd5e1" opacity="0.92"/>
+      <path d="M 498 500 L 498 398 A 40 40 0 0 1 578 396 L 578 500 Z" fill="#172a42" opacity="0.88"/>
+      <path d="M 612 500 L 612 394 A 40 40 0 0 1 692 392 L 692 500 Z" fill="#172a42" opacity="0.88"/>
+    </g>
+    <!-- Glass & neon maglev viaduct (Neo-Tokyo) -->
+    <g clip-path="url(#clipNeo)">
+      <rect x="720" y="340" width="304" height="16" fill="#1e293b"/>
+      <rect x="720" y="354" width="304" height="6" fill="#38bdf8" opacity="0.92"/>
+      <rect x="794" y="360" width="22" height="140" fill="#1e293b"/>
+      <rect x="928" y="360" width="22" height="140" fill="#1e293b"/>
+      <line x1="805" y1="360" x2="805" y2="460" stroke="#38bdf8" stroke-width="2" opacity="0.65"/>
+      <line x1="939" y1="360" x2="939" y2="460" stroke="#e879f9" stroke-width="2" opacity="0.65"/>
+    </g>
+
+    <!-- Continuous gleaming upper rail deck across entire width -->
+    <path d="M -8 358 Q 260 338 512 336 T 1032 334" fill="none" stroke="#0b1826" stroke-width="20"/>
+    <path d="M -8 356 Q 260 336 512 334 T 1032 332" fill="none" stroke="url(#progLine)" stroke-width="6"/>
+
+    <!-- ====== 3. FOUR ERA HERO TRAINS ====== -->
+
+    <!-- TRAIN 1: Oakridge Crimson & Brass Steam Locomotive -->
+    <g id="steamTrain" transform="translate(36 276)">
+      <!-- Fluffy white steam clouds billowing left -->
+      <g fill="#ffffff" opacity="0.94">
+        <circle cx="142" cy="-2" r="14"/>
+        <circle cx="118" cy="-16" r="19"/>
+        <circle cx="88" cy="-22" r="21"/>
+        <circle cx="56" cy="-18" r="17"/>
+        <circle cx="30" cy="-10" r="12"/>
+      </g>
+      <circle cx="114" cy="-20" r="10" fill="#e0f2fe" opacity="0.55"/>
+      <!-- Tender / coal car behind -->
+      <rect x="-2" y="28" width="44" height="30" rx="5" fill="#7f1d1d" stroke="#0b1826" stroke-width="2.5"/>
+      <rect x="-2" y="34" width="44" height="5" fill="#f5b83d"/>
+      <!-- Locomotive Cab -->
+      <rect x="48" y="8" width="44" height="50" rx="5" fill="url(#crimsonGrad)" stroke="#5c0d0d" stroke-width="2.5"/>
+      <rect x="44" y="4" width="52" height="8" rx="3" fill="#13263a"/>
+      <rect x="57" y="16" width="24" height="19" rx="4" fill="#ffe08a" stroke="#f5b83d" stroke-width="2"/>
+      <!-- Crimson Boiler -->
+      <rect x="90" y="18" width="66" height="36" rx="8" fill="url(#crimsonGrad)" stroke="#5c0d0d" stroke-width="2.5"/>
+      <rect x="112" y="18" width="7" height="36" fill="url(#brassDiag)"/>
+      <rect x="134" y="18" width="7" height="36" fill="url(#brassDiag)"/>
+      <!-- Brass dome & funnel -->
+      <path d="M 102 18 C 102 4, 122 4, 122 18 Z" fill="url(#brassDiag)"/>
+      <path d="M 140 18 L 136 0 L 156 0 L 152 18 Z" fill="#13263a"/>
+      <rect x="134" y="-3" width="24" height="6" rx="2" fill="url(#brassDiag)"/>
+      <!-- Smokebox face & glowing headlamp -->
+      <rect x="150" y="18" width="18" height="36" rx="4" fill="#13263a"/>
+      <circle cx="170" cy="24" r="6" fill="#fffbeb"/>
+      <circle cx="170" cy="24" r="14" fill="#ffe08a" opacity="0.45"/>
+      <!-- Cowcatcher -->
+      <polygon points="166,44 186,60 166,60" fill="url(#brassDiag)"/>
+      <!-- Chassis & wheels -->
+      <rect x="0" y="54" width="168" height="7" fill="#0b1826"/>
+      <g fill="#dc2626" stroke="#f8fafc" stroke-width="3">
+        <circle cx="12" cy="64" r="9"/>
+        <circle cx="32" cy="64" r="9"/>
+        <circle cx="70" cy="61" r="13"/>
+        <circle cx="106" cy="61" r="13"/>
+        <circle cx="144" cy="63" r="10"/>
+      </g>
+      <line x1="70" y1="62" x2="144" y2="63" stroke="#ffe08a" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- TRAIN 2: Redrock Teal & Yellow Diesel Freighter -->
+    <g id="dieselTrain" transform="translate(264 282)">
+      <!-- Dusty heat plume behind exhaust -->
+      <ellipse cx="78" cy="2" rx="34" ry="8" fill="#fde68a" opacity="0.55"/>
+      <ellipse cx="48" cy="-4" rx="24" ry="6" fill="#fef3c7" opacity="0.35"/>
+      <!-- Freight container car -->
+      <rect x="4" y="16" width="60" height="34" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+      <line x1="16" y1="18" x2="16" y2="48" stroke="#92400e" stroke-width="2"/>
+      <line x1="34" y1="18" x2="34" y2="48" stroke="#92400e" stroke-width="2"/>
+      <line x1="52" y1="18" x2="52" y2="48" stroke="#92400e" stroke-width="2"/>
+      <!-- Main Teal & Yellow Diesel Locomotive -->
+      <path d="M 72 50 L 72 16 Q 72 8 82 8 L 166 8 Q 178 8 182 20 L 188 50 Z" fill="url(#dieselTeal)" stroke="#062c2b" stroke-width="2.5"/>
+      <!-- Bold amber-yellow speed stripe -->
+      <path d="M 72 34 L 186 34 L 188 43 L 72 43 Z" fill="#f5b83d"/>
+      <!-- Yellow nose hazard accent -->
+      <polygon points="168,8 182,20 186,34 162,34" fill="#fbbf24"/>
+      <!-- Cab windshield -->
+      <polygon points="146,14 170,14 176,26 146,26" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+      <!-- Headlight beam -->
+      <polygon points="186,32 232,20 232,48 186,40" fill="#fde68a" opacity="0.35"/>
+      <circle cx="187" cy="36" r="5" fill="#fffbeb"/>
+      <!-- Chassis & bogie wheels -->
+      <rect x="4" y="49" width="184" height="6" fill="#0b1826"/>
+      <g fill="#334155" stroke="#cbd5e1" stroke-width="2.5">
+        <circle cx="18" cy="57" r="7"/>
+        <circle cx="50" cy="57" r="7"/>
+        <circle cx="92" cy="57" r="7.5"/>
+        <circle cx="112" cy="57" r="7.5"/>
+        <circle cx="152" cy="57" r="7.5"/>
+        <circle cx="172" cy="57" r="7.5"/>
+      </g>
+    </g>
+
+    <!-- TRAIN 3: Alpine White & Cobalt Electric Bullet Train -->
+    <g id="electricTrain" transform="translate(506 286)">
+      <!-- Overhead cyan pantograph spark arc! -->
+      <polyline points="82,8 96,-14 78,-22" fill="none" stroke="#e0f2fe" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="78" cy="-22" r="12" fill="#38bdf8" opacity="0.8"/>
+      <circle cx="78" cy="-22" r="5" fill="#ffffff"/>
+      <path d="M 78 -36 L 81.5 -25.5 L 92 -22 L 81.5 -18.5 L 78 -8 L 74.5 -18.5 L 64 -22 L 74.5 -25.5 Z" fill="#ffffff"/>
+      <!-- Trailing coach -->
+      <rect x="0" y="12" width="66" height="34" rx="8" fill="url(#bulletWhite)" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="0" y="29" width="66" height="7" fill="#2563eb"/>
+      <g fill="#0f172a">
+        <rect x="10" y="18" width="11" height="8" rx="2"/>
+        <rect x="27" y="18" width="11" height="8" rx="2"/>
+        <rect x="44" y="18" width="11" height="8" rx="2"/>
+      </g>
+      <!-- Aerodynamic bullet lead car -->
+      <path d="M 72 46 L 72 12 L 154 12 C 188 12, 212 30, 224 42 L 224 46 Z" fill="url(#bulletWhite)" stroke="#1e3a8a" stroke-width="2"/>
+      <path d="M 72 29 L 204 29 L 216 36 L 72 36 Z" fill="#2563eb"/>
+      <path d="M 72 36 L 216 36 L 220 40 L 72 40 Z" fill="#38bdf8"/>
+      <!-- Sleek wrap-around tinted cockpit -->
+      <path d="M 148 16 L 176 16 C 188 18, 198 24, 202 28 L 152 28 Z" fill="#0f172a"/>
+      <g fill="#0f172a">
+        <rect x="82" y="18" width="12" height="8" rx="2"/>
+        <rect x="100" y="18" width="12" height="8" rx="2"/>
+        <rect x="118" y="18" width="12" height="8" rx="2"/>
+      </g>
+      <!-- Hidden sleek skirts & micro wheels -->
+      <circle cx="96" cy="48" r="5.5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="176" cy="48" r="5.5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+    </g>
+
+    <!-- TRAIN 4: Neo-Tokyo Pearlescent/Magenta Maglev Pod + Plasma Trail -->
+    <g id="maglevTrain" transform="translate(744 282)">
+      <!-- Luminous Cyan Plasma Hover Trail -->
+      <rect x="-26" y="42" width="140" height="7" rx="3.5" fill="url(#plasmaTrail)"/>
+      <rect x="8" y="34" width="110" height="3.5" rx="2" fill="url(#plasmaTrail)" opacity="0.72"/>
+      <ellipse cx="148" cy="45" rx="92" ry="9" fill="#38bdf8" opacity="0.48"/>
+      <!-- Futuristic Sleek Levitating Maglev Pod -->
+      <path d="M 28 38 C 36 16, 62 12, 92 12 L 182 12 C 218 12, 242 26, 258 38 L 254 44 L 30 44 Z" fill="url(#maglevBody)" stroke="#f8fafc" stroke-width="2"/>
+      <!-- Glowing neon cyan underglow strip -->
+      <path d="M 38 38 L 250 38" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <!-- Panoramic dark glass visor -->
+      <path d="M 60 19 L 208 19 C 224 21, 236 27, 242 32 L 50 32 Z" fill="#0b1826" opacity="0.88"/>
+      <!-- Specular cyan glint along visor -->
+      <path d="M 78 22 L 202 22" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+      <!-- Speed streaks right of nose -->
+      <line x1="264" y1="22" x2="296" y2="22" stroke="#38bdf8" stroke-width="2" opacity="0.75"/>
+      <line x1="270" y1="32" x2="294" y2="32" stroke="#f472b6" stroke-width="2" opacity="0.7"/>
+    </g>
+
+    <!-- Floating Golden Coin Sparkles arching clear of era divider lines -->
+    <g id="coinSparkles">
+      <g transform="translate(196 238) scale(0.42) rotate(-8)">
+        <ellipse cx="-4" cy="4" rx="34" ry="38" fill="#9e5608"/>
+        <ellipse cx="0" cy="0" rx="34" ry="38" fill="url(#coinFace)" stroke="#7c3e05" stroke-width="4"/>
+        <polygon points="0,-16 12,0 0,16 -12,0" fill="#fff8d6"/>
+      </g>
+      <g transform="translate(454 244) scale(0.38) rotate(14)">
+        <ellipse cx="-4" cy="4" rx="34" ry="38" fill="#9e5608"/>
+        <ellipse cx="0" cy="0" rx="34" ry="38" fill="url(#coinFace)" stroke="#7c3e05" stroke-width="4"/>
+        <polygon points="0,-16 12,0 0,16 -12,0" fill="#fff8d6"/>
+      </g>
+      <g transform="translate(716 244) scale(0.40) rotate(-12)">
+        <ellipse cx="-4" cy="4" rx="34" ry="38" fill="#9e5608"/>
+        <ellipse cx="0" cy="0" rx="34" ry="38" fill="url(#coinFace)" stroke="#7c3e05" stroke-width="4"/>
+        <polygon points="0,-16 12,0 0,16 -12,0" fill="#fff8d6"/>
+      </g>
+      <!-- 4-point joyful sparkles -->
+      <path d="M 226 206 L 230 218 L 242 222 L 230 226 L 226 238 L 222 226 L 210 222 L 222 218 Z" fill="#fff8d6"/>
+      <path d="M 480 202 L 484 214 L 496 218 L 484 222 L 480 234 L 476 222 L 464 218 L 476 214 Z" fill="#22c55e"/>
+      <path d="M 738 198 L 742 210 L 754 214 L 742 218 L 738 230 L 734 218 L 722 214 L 734 210 Z" fill="#38bdf8"/>
+      <path d="M 968 232 L 972 242 L 982 246 L 972 250 L 968 260 L 964 250 L 954 246 L 964 242 Z" fill="#38bdf8"/>
+    </g>
+
+    <!-- ====== 4. HIGH-CONTRAST TOP & BOTTOM BRAND SCRIMS ====== -->
+    <rect x="0" y="0" width="1024" height="215" fill="url(#topScrim)"/>
+    <rect x="0" y="366" width="1024" height="134" fill="url(#botScrim)"/>
+
+    <!-- ====== 5. BOLD HERO EMBLEM TITLE: "IRONLINE TYCOON" ====== -->
+    <g id="heroTitle" transform="translate(512 96)">
+      <!-- Soft warm ambient halo behind title -->
+      <ellipse cx="0" cy="14" rx="370" ry="72" fill="url(#titleHalo)"/>
+
+      <!-- Compact winged brass rail crest perched centered above wordmark -->
+      <g transform="translate(0 -50)">
+        <path d="M -18 0 L -86 -12 L -66 2 L -76 8 L -42 12 L -18 10 Z" fill="url(#brassDiag)" stroke="#0b1826" stroke-width="2.5"/>
+        <path d="M 18 0 L 86 -12 L 66 2 L 76 8 L 42 12 L 18 10 Z" fill="url(#brassDiag)" stroke="#0b1826" stroke-width="2.5"/>
+        <circle cx="0" cy="2" r="18" fill="url(#brassDiag)" stroke="#0b1826" stroke-width="3"/>
+        <circle cx="0" cy="2" r="12" fill="#b91c1c"/>
+        <polygon points="0,-7 7,2 0,11 -7,2" fill="#fff8d6"/>
+      </g>
+
+      <!-- Title wordmark deep outline shadow layer -->
+      <text x="0" y="24" text-anchor="middle"
+        font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="76" font-weight="900" letter-spacing="4"
+        fill="#0b1826" stroke="#0b1826" stroke-width="18" stroke-linejoin="round" opacity="0.95">IRONLINE TYCOON</text>
+      <!-- Secondary warm bronze bevel drop -->
+      <text x="0" y="22" text-anchor="middle"
+        font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="76" font-weight="900" letter-spacing="4"
+        fill="#7c3e05" stroke="#451a03" stroke-width="6" stroke-linejoin="round">IRONLINE TYCOON</text>
+      <!-- Crisp luminous brass foreground fill -->
+      <text x="0" y="18" text-anchor="middle"
+        font-family="'Arial Rounded MT Bold', 'Nunito', 'Montserrat', 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="76" font-weight="900" letter-spacing="4"
+        fill="url(#brassTitle)">IRONLINE TYCOON</text>
+
+      <!-- Tagline Pill Ribbon: "BUILD A GLOBAL RAIL EMPIRE" -->
+      <g transform="translate(0 54)">
+        <rect x="-240" y="-17" width="480" height="36" rx="18" fill="#0b1826" fill-opacity="0.92" stroke="#22c55e" stroke-width="2.5"/>
+        <text x="0" y="7" text-anchor="middle"
+          font-family="'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+          font-size="18.5" font-weight="800" letter-spacing="4.2"
+          fill="#f8fafc">BUILD A GLOBAL RAIL EMPIRE</text>
+      </g>
+    </g>
+
+    <!-- ====== 6. 4-ERA PROGRESSION ARC PILLS (BOTTOM SAFE ZONE) ====== -->
+    <g id="eraArc" transform="translate(0 434)">
+      <!-- Subtle connecting horizontal progress bar -->
+      <line x1="150" y1="0" x2="874" y2="0" stroke="url(#progLine)" stroke-width="3" opacity="0.72"/>
+
+      <!-- Progression chevron arrows between eras -->
+      <g fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="262,-6 270,0 262,6"/>
+        <polyline points="508,-6 516,0 508,6"/>
+        <polyline points="754,-6 762,0 754,6"/>
+      </g>
+
+      <!-- Pill 1: STEAM -->
+      <g transform="translate(148 0)">
+        <rect x="-82" y="-19" width="164" height="38" rx="19" fill="#13263a" stroke="#f5b83d" stroke-width="2.2"/>
+        <circle cx="-52" cy="0" r="6" fill="#f5b83d"/>
+        <text x="8" y="6" text-anchor="middle" font-family="'SF Pro Display', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="2.2" fill="#ffe08a">STEAM</text>
+      </g>
+
+      <!-- Pill 2: DIESEL -->
+      <g transform="translate(390 0)">
+        <rect x="-82" y="-19" width="164" height="38" rx="19" fill="#13263a" stroke="#f59e62" stroke-width="2.2"/>
+        <circle cx="-52" cy="0" r="6" fill="#f59e62"/>
+        <text x="8" y="6" text-anchor="middle" font-family="'SF Pro Display', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="2.2" fill="#fde68a">DIESEL</text>
+      </g>
+
+      <!-- Pill 3: ELECTRIC -->
+      <g transform="translate(634 0)">
+        <rect x="-86" y="-19" width="172" height="38" rx="19" fill="#13263a" stroke="#60a5fa" stroke-width="2.2"/>
+        <circle cx="-56" cy="0" r="6" fill="#60a5fa"/>
+        <text x="10" y="6" text-anchor="middle" font-family="'SF Pro Display', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="2.2" fill="#e0f2fe">ELECTRIC</text>
+      </g>
+
+      <!-- Pill 4: MAGLEV -->
+      <g transform="translate(876 0)">
+        <rect x="-84" y="-19" width="168" height="38" rx="19" fill="#13263a" stroke="#38bdf8" stroke-width="2.2"/>
+        <circle cx="-54" cy="0" r="6" fill="#38bdf8"/>
+        <text x="10" y="6" text-anchor="middle" font-family="'SF Pro Display', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="2.2" fill="#7dd3fc">MAGLEV</text>
+      </g>
+    </g>
+
+    <!-- Subtle sleek brass perimeter accent line -->
+    <rect x="2" y="2" width="1020" height="496" fill="none" stroke="#f5b83d" stroke-width="4" opacity="0.28"/>
+  </g>
+</svg>

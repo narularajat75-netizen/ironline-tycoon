@@ -1,0 +1,67 @@
+# Ironline Tycoon: Rail Empire — Stateless Edge-Sharded Sync Worker
+# Target: Cloudflare Workers (1,024 logical shards -> D1 / DynamoDB cells at 1B CCU)
+#
+# Replace placeholder IDs before running `wrangler deploy`.
+# Keep secrets out of this file; use `wrangler secret put <NAME>`.
+
+name = "ironline-edge-sync"
+main = "worker.ts"
+compatibility_date = "2026-01-15"
+compatibility_flags = ["nodejs_compat"]
+
+# Keep cold starts minimal & enable smart placement near backing shard stores
+[placement]
+mode = "smart"
+
+[vars]
+ENVIRONMENT = "development"
+SHARD_COUNT = "1024"
+ALLOWED_ORIGINS = "*"
+SCHEMA_VERSION = "1"
+RATE_LIMIT_SYNC_PER_MIN = "20"
+RATE_LIMIT_RECEIPT_PER_MIN = "10"
+IDEMPOTENCY_TTL_SEC = "86400"
+# Anti-cheat tuning (generous bounds for 2x boost, surges, IAP & 24h VIP offline payouts)
+ANTICHEAT_MAX_CASH_DELTA_PER_SEC = "1000000000000"
+ANTICHEAT_MAX_GEMS_DELTA_PER_SYNC = "50000"
+ANTICHEAT_MAX_DELIVERIES_PER_SEC = "2500"
+
+# Idempotency dedup store (key: "idem:<shardId>:<idempotencyKey>", TTL: 24h)
+[[kv_namespaces]]
+binding = "SYNC_IDEMPOTENCY"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+
+# Fallback sliding-window rate-limit store when CF Rate Limiting binding is absent
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "REPLACE_WITH_RATE_LIMIT_KV_ID"
+preview_id = "REPLACE_WITH_PREVIEW_RATE_LIMIT_KV_ID"
+
+# Primary shard DB placeholder (MVP-10M CCU: shard across multiple D1 DBs by shardId % N;
+# 50M-1B CCU: swap adapter to region-pinned DynamoDB cells with 65,536 sub-buckets)
+[[d1_databases]]
+binding = "PLAYER_DB"
+database_name = "ironline-players-shard-0"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Native Cloudflare Rate Limiting bindings (per-PoP, zero KV write cost)
+# Docs: https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+[[ratelimits]]
+name = "SYNC_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "RECEIPT_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+# Optional Observability sampling (do NOT log 100% of sync payloads at scale)
+[observability]
+enabled = true
+head_sampling_rate = 0.001
+
+# Production environment overrides
+[env.production]
+vars = { ENVIRONMENT = "production", SHARD_COUNT = "1024", ALLOWED_ORIGINS = "https://ironlinetycoon.app,capacitor://localhost,http://localhost", SCHEMA_VERSION = "1", RATE_LIMIT_SYNC_PER_MIN = "20", RATE_LIMIT_RECEIPT_PER_MIN = "10", IDEMPOTENCY_TTL_SEC = "86400", ANTICHEAT_MAX_CASH_DELTA_PER_SEC = "1000000000000", ANTICHEAT_MAX_GEMS_DELTA_PER_SYNC = "50000", ANTICHEAT_MAX_DELIVERIES_PER_SEC = "2500" }

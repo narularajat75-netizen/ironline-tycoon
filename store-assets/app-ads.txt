@@ -1,0 +1,60 @@
+# ==============================================================================
+# Ironline Tycoon: Rail Empire — IAB app-ads.txt Launch Template
+# Bundle / Package ID : com.ironlinestudio.railempire
+# Hosting Location    : https://[YOUR_DEVELOPER_DOMAIN]/app-ads.txt
+# Content-Type        : text/plain; charset=utf-8 (HTTP 200, no login/redirect loop)
+# Spec Reference      : IAB Tech Lab Authorized Sellers for Apps (app-ads.txt v1.0)
+# ==============================================================================
+#
+# LAUNCH-DAY INSTRUCTIONS:
+# 1. Replace every [YOUR_*] placeholder below with the exact Publisher/Seller ID
+#    from each active ad network's dashboard (do NOT leave brackets or placeholders
+#    live in production).
+# 2. Remove comment lines for networks you have NOT enabled in your mediation stack
+#    (only list authorized partners to minimize ad-fraud surface).
+# 3. Upload this file to the ROOT of the exact domain entered as:
+#      - App Store Connect  -> Marketing URL
+#      - Google Play Console -> Store settings -> Website
+# 4. Verify AdMob detects it within 24h:
+#      AdMob Console -> Apps -> View all apps -> app-ads.txt tab
+# 5. Strictly opt-in Rewarded Video ONLY (zero interstitial/banner demand lines).
+# ==============================================================================
+
+# --- Primary Mediation & Demand: Google AdMob / Google Bidding ---
+# Format: google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+google.com, pub-[YOUR_ADMOB_PUB_ID], DIRECT, f08c47fec0942fa0
+
+# --- Mediation Option A: AppLovin MAX (Uncomment & paste exact lines from MAX portal) ---
+# applovin.com, [YOUR_APPLOVIN_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_APPLOVIN_PORTAL]
+
+# --- Mediation Option B: Unity Ads / Unity LevelPlay (Uncomment & paste exact lines from dashboard) ---
+# unity3d.com, [YOUR_UNITY_ORG_ID], DIRECT, [CERT_ID_FROM_UNITY_PORTAL]
+# ironsrc.com, [YOUR_IRONSOURCE_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_LEVELPLAY_PORTAL]
+
+# --- Tier-1 Bidding Partners (Copy exact DIRECT/RESELLER lines from each partner dashboard) ---
+# Meta Audience Network (AdMob / MAX Bidding):
+# facebook.com, [YOUR_META_BUSINESS_ID], DIRECT, [CERT_ID_FROM_META_PORTAL]
+
+# Liftoff Monetize (formerly Vungle):
+# vungle.com, [YOUR_VUNGLE_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_LIFTOFF_PORTAL]
+
+# Mintegral (Rewarded Video Bidding):
+# mintegral.com, [YOUR_MINTEGRAL_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_MINTEGRAL_PORTAL]
+
+# Pangle (ByteDance — strong APAC/JP/KR Tier-1 fill):
+# pangleglobal.com, [YOUR_PANGLE_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_PANGLE_PORTAL]
+
+# InMobi:
+# inmobi.com, [YOUR_INMOBI_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_INMOBI_PORTAL]
+
+# Chartboost:
+# chartboost.com, [YOUR_CHARTBOOST_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_CHARTBOOST_PORTAL]
+
+# DT Exchange (Fyber / Digital Turbine):
+# fyber.com, [YOUR_DT_PUBLISHER_ID], DIRECT, [CERT_ID_FROM_DT_PORTAL]
+
+# ==============================================================================
+# NOTE: Google AdMob, AppLovin MAX, and Unity LevelPlay regularly publish updated
+# RESELLER lines inside your dashboard. Copy/paste only the partner-issued lines
+# from your live mediation console after linking each demand adapter.
+# ==============================================================================
