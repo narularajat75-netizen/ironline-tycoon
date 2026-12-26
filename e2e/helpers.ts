@@ -29,6 +29,32 @@ export function attachConsoleProbe(page: Page): ConsoleProbe {
 export async function waitForGameReady(page: Page): Promise<void> {
   await expect(page.getByLabel('Cash balance')).toBeVisible();
   await expect(page.getByLabel('Gems balance')).toBeVisible();
+  await dismissDailyIfPresent(page);
+}
+
+async function dismissDailyIfPresent(page: Page): Promise<void> {
+  const daily = page.getByText(/7-Day Login Streak/i);
+  if (await daily.isVisible().catch(() => false)) {
+    await page.locator('.modal-close').click();
+    await expect(page.locator('#modal-backdrop')).not.toHaveClass(/open/);
+  }
+}
+
+async function dismissCoachIfPresent(page: Page): Promise<void> {
+  const skip = page.locator('#coach-skip');
+  if (await skip.isVisible().catch(() => false)) {
+    await skip.click();
+  }
+}
+
+async function openBuildSheetIfNeeded(page: Page): Promise<void> {
+  const upgrade = page.locator('[data-action="upgrade_track"]').first();
+  if (await upgrade.isVisible().catch(() => false)) return;
+  await dismissCoachIfPresent(page);
+  const build = page.getByRole('navigation', { name: /Main navigation/i }).getByRole('button', { name: /Build/i });
+  if (await build.isVisible().catch(() => false)) {
+    await build.click();
+  }
 }
 
 export async function firstAvailable(candidates: Locator[], timeoutMs = 10_000): Promise<Locator> {
@@ -46,6 +72,7 @@ export async function firstAvailable(candidates: Locator[], timeoutMs = 10_000):
 }
 
 export async function firstUpgradeControl(page: Page): Promise<Locator> {
+  await openBuildSheetIfNeeded(page);
   return firstAvailable([
     page.getByTestId('upgrade-track'),
     page.getByTestId('first-upgrade'),
@@ -55,6 +82,7 @@ export async function firstUpgradeControl(page: Page): Promise<Locator> {
 }
 
 export async function shopNavControl(page: Page): Promise<Locator> {
+  await dismissCoachIfPresent(page);
   return firstAvailable([
     page.getByTestId('nav-shop'),
     page.getByRole('navigation', { name: /Main navigation/i }).getByRole('button', { name: /Shop/i }),

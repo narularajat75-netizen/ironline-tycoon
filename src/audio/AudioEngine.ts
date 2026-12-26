@@ -93,6 +93,8 @@ export class AudioEngine {
   private unlocked = false;
   private pageHidden = false;
   private disposed = false;
+  private portalMuted = false;
+  private adMuted = false;
 
   private activeVoices = 0;
   private chugPhase = 0;
@@ -131,7 +133,7 @@ export class AudioEngine {
     }
 
     if (this.ctx && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(MASTER_LEVEL, this.ctx.currentTime, 0.04);
+      this.masterGain.gain.setTargetAtTime(this.masterTarget(), this.ctx.currentTime, 0.04);
       if (this.unlocked && this.ctx.state === 'suspended') {
         void this.ctx.resume().catch(() => {});
       }
@@ -198,7 +200,7 @@ export class AudioEngine {
       this.musicGain.gain.setTargetAtTime(targetMusic, this.ctx.currentTime, 0.05);
     }
 
-    if (this.musicEnabled && this.unlocked && !this.pageHidden && !this.disposed) {
+    if (this.musicEnabled && this.unlocked && !this.pageHidden && !this.disposed && !this.portalMuted && !this.adMuted) {
       this.startMusicLoop();
     } else {
       this.stopMusicLoop();
@@ -210,6 +212,33 @@ export class AudioEngine {
       sfxEnabled: this.sfxEnabled,
       musicEnabled: this.musicEnabled,
     };
+  }
+
+  /** CrazyGames `muteAudio` setting — overrides in-game toggles. */
+  setPortalMuted(muted: boolean): void {
+    this.portalMuted = Boolean(muted);
+    this.applyMasterGain();
+  }
+
+  /** Mute only while a portal video ad is actually playing. */
+  setAdMuted(muted: boolean): void {
+    this.adMuted = Boolean(muted);
+    this.applyMasterGain();
+  }
+
+  private masterTarget(): number {
+    if (this.pageHidden || this.portalMuted || this.adMuted) return 0.0001;
+    return MASTER_LEVEL;
+  }
+
+  private applyMasterGain(): void {
+    if (!this.ctx || !this.masterGain) return;
+    this.masterGain.gain.setTargetAtTime(this.masterTarget(), this.ctx.currentTime, 0.03);
+    if (this.portalMuted || this.adMuted) {
+      this.stopMusicLoop();
+    } else if (this.musicEnabled && this.unlocked && !this.pageHidden && !this.disposed) {
+      this.startMusicLoop();
+    }
   }
 
   isUnlocked(): boolean {
@@ -697,7 +726,7 @@ export class AudioEngine {
       compressor.release.value = 0.14;
 
       const masterGain = ctx.createGain();
-      masterGain.gain.value = this.pageHidden ? 0.0001 : MASTER_LEVEL;
+      masterGain.gain.value = this.masterTarget();
 
       sfxGain.connect(masterFilter);
       musicGain.connect(masterFilter);

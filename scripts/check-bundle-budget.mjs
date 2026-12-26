@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Production bundle budget for the GitHub Pages web build.
- * Limits sit above the current main JS/CSS gzip sizes so ordinary
+ * Limits sit above the current Three.js city gzip sizes so ordinary
  * compression noise does not fail CI, while a sudden runtime-size jump does.
  */
 import fs from 'node:fs';
@@ -10,9 +10,9 @@ import zlib from 'node:zlib';
 
 const DIST = path.resolve('dist');
 const BUDGETS = {
-  jsGzipBytes: 120 * 1024,
+  jsGzipBytes: 320 * 1024,
   cssGzipBytes: 16 * 1024,
-  largestJsGzipBytes: 100 * 1024,
+  largestJsGzipBytes: 300 * 1024,
 };
 
 function gzipSize(filePath) {

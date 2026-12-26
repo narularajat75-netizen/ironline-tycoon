@@ -1,0 +1,15 @@
+Kenney CC0 assets used by Ironline Tycoon: Rail Empire
+
+These models are from Kenney (www.kenney.nl) and are released under CC0 1.0.
+Credit is not required, but we credit Kenney with thanks.
+
+Kits included in this folder (curated subset, not the full packs):
+- Train Kit
+- City Kit (Commercial)
+- City Kit (Suburban)
+- City Kit (Roads)
+- Nature Kit
+- Car Kit
+
+License: http://creativecommons.org/publicdomain/zero/1.0/
+Each kit folder also keeps the original License.txt from the pack.

@@ -36,6 +36,8 @@ export type AdNetworkSource =
   | 'admob'
   | 'applovin_max'
   | 'unity_levelplay'
+  | 'crazygames'
+  | 'gamedistribution'
   | 'sandbox_simulated';
 
 export type AdRevenuePrecision =
@@ -479,7 +481,8 @@ export class AdRevenueManager {
   private readonly sessionFatigueCap: number;
   private readonly minGlobalSpacingSec: number;
   private readonly maxRecentEvents: number;
-  private readonly isSandboxMode: boolean;
+  private isSandboxMode: boolean;
+  private liveSource: AdNetworkSource = 'sandbox_simulated';
 
   private state: PersistedAdRevenueStateV1;
   private readonly listeners = new Set<PaidEventListener>();
@@ -496,6 +499,7 @@ export class AdRevenueManager {
     this.storage = config.storage === undefined ? getDefaultStorage() : config.storage;
     this.nowFn = config.now ?? (() => Date.now());
     this.isSandboxMode = config.isSandbox ?? true;
+    this.liveSource = this.isSandboxMode ? 'sandbox_simulated' : 'admob';
 
     this.ecpmByTier = {
       T1: clampNonNegFinite(config.ecpmOverridesUsd?.T1, GEO_TIER_DEFAULT_ECPM_USD.T1),
@@ -523,6 +527,16 @@ export class AdRevenueManager {
       this.state.geoTier = config.geoTier;
     }
     this.rolloverIfNeeded(nowMs);
+  }
+
+  /** Switch from sandbox ILRD estimates to a live portal / AdMob network. */
+  setLiveAds(source: AdNetworkSource, sandbox: boolean): void {
+    this.liveSource = source;
+    this.isSandboxMode = sandbox;
+  }
+
+  getNetworkSource(): AdNetworkSource {
+    return this.liveSource;
   }
 
   // -------------------------------------------------------------------------

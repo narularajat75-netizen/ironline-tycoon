@@ -28,6 +28,8 @@ import {
   type RewardedAdReward,
   type StorePlatform,
 } from './catalog.ts';
+import { createAdProvider } from './ads/createAdProvider.ts';
+import type { AdPortalId, AdProvider } from './ads/types.ts';
 
 // ---------------------------------------------------------------------------
 // Core Billing & Receipt Types
@@ -768,7 +770,7 @@ export class MockSandboxAdAdapter implements RewardedAdAdapter {
     if (this.options.simulateAdOutcome === 'no_fill') {
       return {
         status: 'no_fill',
-        message: '[SANDBOX] Simulated ad no-fill. Please try again shortly.',
+        message: 'No video available right now. Please try again shortly.',
       };
     }
 
@@ -782,14 +784,14 @@ export class MockSandboxAdAdapter implements RewardedAdAdapter {
     if (this.options.simulateAdOutcome === 'dismissed_early') {
       return {
         status: 'dismissed_early',
-        message: '[SANDBOX] Simulated early ad close — reward not granted.',
+        message: 'Watch the full video to earn the reward.',
       };
     }
 
     return {
       status: 'rewarded',
       ssvVerificationId: `sbx_ssv_${placementId}_${Date.now()}_${playerId.slice(0, 8)}`,
-      message: `[SANDBOX] Simulated rewarded video completed for ${placementId}.`,
+      message: 'Reward earned!',
     };
   }
 }
@@ -1261,9 +1263,33 @@ interface AdPlacementLedgerEntry {
 
 const AD_LEDGER_STORAGE_KEY = 'ironline_ad_ledger_v1';
 
+class ProviderAdAdapter implements RewardedAdAdapter {
+  readonly platform: StorePlatform;
+  readonly isSandbox: boolean;
+  constructor(private readonly provider: AdProvider) {
+    this.platform = provider.portal === 'admob' ? 'android' : 'sandbox';
+    this.isSandbox = provider.isSandbox;
+  }
+  initialize(): Promise<void> {
+    return this.provider.initialize();
+  }
+  isReady(placementId: RewardedAdPlacementId): Promise<boolean> {
+    return this.provider.isReady(placementId);
+  }
+  show(
+    placementId: RewardedAdPlacementId,
+    playerId: string,
+    onProgress?: (pct: number) => void,
+  ) {
+    return this.provider.showRewarded(placementId, playerId, onProgress);
+  }
+}
+
 export class BillingService {
   readonly billingAdapter: BillingAdapter;
   readonly adAdapter: RewardedAdAdapter;
+  readonly adProvider: AdProvider;
+  readonly adPortal: AdPortalId;
   private readonly validationBaseUrl?: string;
   private readonly appVersion: string;
   private adLedger: Partial<Record<RewardedAdPlacementId, AdPlacementLedgerEntry>> = {};
@@ -1289,14 +1315,18 @@ export class BillingService {
     const nativePlatform = cap?.getPlatform?.();
     if (config.customAdAdapter) {
       this.adAdapter = config.customAdAdapter;
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions, portal: 'sandbox' });
     } else if (
       (nativePlatform === 'ios' || nativePlatform === 'android') &&
       cap?.Plugins?.AdMobRewarded
     ) {
       this.adAdapter = new AdMobRewardedAdAdapter(nativePlatform, cap.Plugins.AdMobRewarded);
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions, portal: 'admob' });
     } else {
-      this.adAdapter = new MockSandboxAdAdapter(config.sandboxOptions);
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions });
+      this.adAdapter = new ProviderAdAdapter(this.adProvider);
     }
+    this.adPortal = this.adProvider.portal;
 
     this.adLedger = this.loadAdLedger();
   }
@@ -1310,7 +1340,10 @@ export class BillingService {
   }
 
   get statusBadge(): string {
-    return this.isSandbox ? 'SANDBOX TEST MODE' : this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
+    if (this.adPortal === 'crazygames') return 'CRAZYGAMES';
+    if (this.adPortal === 'gamedistribution') return 'GAMEDISTRIBUTION';
+    if (this.adPortal === 'admob') return this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
+    return this.platform === 'ios' ? 'APP STORE' : this.platform === 'android' ? 'GOOGLE PLAY' : 'STATION SHOP';
   }
 
   async initialize(): Promise<void> {

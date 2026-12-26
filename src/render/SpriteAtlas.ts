@@ -1033,15 +1033,15 @@ export class SpriteAtlas {
     ctx.fillStyle = '#475569';
     ctx.fillRect(3, 33, 5, 2.5);
 
-    // Swept iron cowcatcher at front
-    ctx.fillStyle = '#1e293b';
+    // Swept red cowcatcher at front
+    ctx.fillStyle = '#d32222';
     ctx.beginPath();
     ctx.moveTo(76, 33);
     ctx.lineTo(88, 42.2);
     ctx.lineTo(76, 42.2);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#f5b83d';
+    ctx.strokeStyle = '#e0b03a';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(78, 35.5);
@@ -1069,15 +1069,15 @@ export class SpriteAtlas {
     ctx.closePath();
     ctx.fill();
 
-    // Main crimson & charcoal cab
+    // Emerald cab with brass window trim
     const cabGrad = ctx.createLinearGradient(0, 10, 0, 31);
-    cabGrad.addColorStop(0, '#dc2626');
-    cabGrad.addColorStop(0.55, '#b91c1c');
-    cabGrad.addColorStop(1, '#7f1d1d');
+    cabGrad.addColorStop(0, '#1aa35a');
+    cabGrad.addColorStop(0.55, '#148a4a');
+    cabGrad.addColorStop(1, '#0c5c32');
     ctx.fillStyle = cabGrad;
     roundRectPath(ctx, 11, 10, 22, 20.5, 2);
     ctx.fill();
-    ctx.strokeStyle = '#450a0a';
+    ctx.strokeStyle = '#084426';
     ctx.lineWidth = 0.9;
     ctx.stroke();
 
@@ -1132,12 +1132,12 @@ export class SpriteAtlas {
     roundRectPath(ctx, 64, 4, 12, 2.5, 1.2);
     ctx.fill();
 
-    // Cylindrical riveted boiler (charcoal with gleaming brass bands)
+    // Cylindrical emerald boiler with gleaming brass bands
     const boilerGrad = ctx.createLinearGradient(0, 17.5, 0, 31);
-    boilerGrad.addColorStop(0, '#475569');
-    boilerGrad.addColorStop(0.28, '#334155');
-    boilerGrad.addColorStop(0.65, '#1e293b');
-    boilerGrad.addColorStop(1, '#0f172a');
+    boilerGrad.addColorStop(0, '#1aa35a');
+    boilerGrad.addColorStop(0.28, '#148a4a');
+    boilerGrad.addColorStop(0.65, '#0c5c32');
+    boilerGrad.addColorStop(1, '#084426');
     ctx.fillStyle = boilerGrad;
     roundRectPath(ctx, 32, 17.8, 44, 13, 3);
     ctx.fill();
@@ -1169,9 +1169,9 @@ export class SpriteAtlas {
     ctx.fill();
 
     // Spoked crimson/brass driving wheels + pilot wheel
-    this.drawWheel(ctx, 20, 35.8, 7.2, '#dc2626', '#f5b83d', true);
-    this.drawWheel(ctx, 36.5, 35.8, 7.2, '#dc2626', '#f5b83d', true);
-    this.drawWheel(ctx, 53, 35.8, 7.2, '#dc2626', '#f5b83d', true);
+    this.drawWheel(ctx, 20, 35.8, 7.2, '#e0b03a', '#f5b83d', true);
+    this.drawWheel(ctx, 36.5, 35.8, 7.2, '#e0b03a', '#f5b83d', true);
+    this.drawWheel(ctx, 53, 35.8, 7.2, '#e0b03a', '#f5b83d', true);
     this.drawWheel(ctx, 68.5, 38.4, 4.6, '#94a3b8', '#f5b83d', false);
 
     // Steam cylinder chest & brass connecting rod
@@ -1210,11 +1210,11 @@ export class SpriteAtlas {
     ctx.fillStyle = '#facc15';
     ctx.fillRect(31.5, 35, 28, 1.1);
 
-    // Main twin-cab deep teal fuselage
+    // Cream and burgundy art-deco streamliner body
     const bodyGrad = ctx.createLinearGradient(0, 12, 0, 31.5);
-    bodyGrad.addColorStop(0, '#14b8a6');
-    bodyGrad.addColorStop(0.55, '#0f766e');
-    bodyGrad.addColorStop(1, '#115e59');
+    bodyGrad.addColorStop(0, '#9a2a38');
+    bodyGrad.addColorStop(0.55, '#7c1e2c');
+    bodyGrad.addColorStop(1, '#54141e');
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
     ctx.moveTo(8, 30.5);
@@ -1225,12 +1225,12 @@ export class SpriteAtlas {
     ctx.lineTo(84, 30.5);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#042f2e';
+    ctx.strokeStyle = '#3f1018';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Bold golden-yellow dual-tone freight racing band + front chevron
-    ctx.fillStyle = '#facc15';
+    // Cream roof band and brass pinstripe
+    ctx.fillStyle = '#f4e6c4';
     ctx.beginPath();
     ctx.moveTo(8, 22);
     ctx.lineTo(66, 22);
@@ -1242,11 +1242,11 @@ export class SpriteAtlas {
     ctx.lineTo(8, 24.8);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = '#e0b03a';
     ctx.fillRect(8, 25.4, 54, 2.2);
 
-    // Crisp front nose stripe + warning pilot bars
-    ctx.fillStyle = '#facc15';
+    // Cream nose cap
+    ctx.fillStyle = '#f4e6c4';
     ctx.fillRect(76, 18.8, 7.6, 3.2);
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
@@ -1286,7 +1286,7 @@ export class SpriteAtlas {
     ctx.fill();
 
     // Industrial side radiator louver grilles
-    ctx.fillStyle = '#134e4a';
+    ctx.fillStyle = '#54141e';
     roundRectPath(ctx, 27, 14.5, 31, 6, 1.2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(204, 251, 241, 0.35)';
@@ -1373,8 +1373,8 @@ export class SpriteAtlas {
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
-    // Sweeping cobalt-blue high-speed livery ribbon
-    ctx.fillStyle = '#1d4ed8';
+    // Sweeping electric-teal high-speed livery ribbon
+    ctx.fillStyle = '#1aa8a4';
     ctx.beginPath();
     ctx.moveTo(5, 25);
     ctx.lineTo(66, 25);
@@ -1408,7 +1408,7 @@ export class SpriteAtlas {
 
     // Flush warm-lit passenger windows
     for (let wx = 12; wx <= 44; wx += 10.5) {
-      ctx.fillStyle = '#1e3a8a';
+      ctx.fillStyle = '#1a2834';
       roundRectPath(ctx, wx, 18.2, 8.2, 4.6, 1.6);
       ctx.fill();
       ctx.fillStyle = 'rgba(224, 242, 254, 0.6)';
@@ -1452,12 +1452,12 @@ export class SpriteAtlas {
     ctx.fillStyle = thrust;
     ctx.fillRect(0, 16, 16, 20);
 
-    // Futuristic pearlescent-indigo sculpted maglev shell
+    // Pearl-white maglev shell with teal trim
     const podGrad = ctx.createLinearGradient(0, 12, 0, 35);
-    podGrad.addColorStop(0, '#f0f9ff');
-    podGrad.addColorStop(0.35, '#cbd5e1');
-    podGrad.addColorStop(0.7, '#312e81');
-    podGrad.addColorStop(1, '#1e1b4b');
+    podGrad.addColorStop(0, '#fbfaf6');
+    podGrad.addColorStop(0.35, '#f6f3ec');
+    podGrad.addColorStop(0.7, '#e4e0d6');
+    podGrad.addColorStop(1, '#cfcabe');
     ctx.fillStyle = podGrad;
     ctx.beginPath();
     ctx.moveTo(8, 33);
@@ -1470,12 +1470,12 @@ export class SpriteAtlas {
     ctx.lineTo(18, 35);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = '#1aa8a4';
     ctx.lineWidth = 0.9;
     ctx.stroke();
 
-    // Bi-color cyan & magenta neon plasma side channels
-    ctx.strokeStyle = '#22d3ee';
+    // Teal high-speed side stripe
+    ctx.strokeStyle = '#1aa8a4';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(11, 27.5);
@@ -1483,7 +1483,7 @@ export class SpriteAtlas {
     ctx.quadraticCurveTo(73, 27.5, 85, 30.2);
     ctx.stroke();
 
-    ctx.strokeStyle = '#e879f9';
+    ctx.strokeStyle = '#0e7a78';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(10, 24.5);
@@ -1597,10 +1597,10 @@ export class SpriteAtlas {
     ctx.ellipse(30, 8.8, 13, 2.4, -0.05, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rounded hopper body (warm olive-amber farm charm)
+    // Rounded hopper body in emerald steam livery
     const g = ctx.createLinearGradient(0, 12, 0, 27);
-    g.addColorStop(0, '#65a30d');
-    g.addColorStop(1, '#3f6212');
+    g.addColorStop(0, '#1aa35a');
+    g.addColorStop(1, '#0c5c32');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(7, 12.5);
@@ -1654,10 +1654,10 @@ export class SpriteAtlas {
     ctx.fillRect(31, 8.6, 2.8, 2);
     ctx.fillRect(46.5, 10.4, 2.4, 1.8);
 
-    // Heavy riveted gondola walls
+    // Heavy riveted gondola walls in burgundy diesel livery
     const bodyGrad = ctx.createLinearGradient(0, 14, 0, 27);
-    bodyGrad.addColorStop(0, '#78350f');
-    bodyGrad.addColorStop(1, '#451a03');
+    bodyGrad.addColorStop(0, '#9a2a38');
+    bodyGrad.addColorStop(1, '#54141e');
     ctx.fillStyle = bodyGrad;
     roundRectPath(ctx, 6.5, 14, 53, 13, 1.6);
     ctx.fill();
@@ -1687,8 +1687,8 @@ export class SpriteAtlas {
     ctx.lineWidth = 0.9;
     ctx.stroke();
 
-    // Bold crimson center stripe
-    ctx.fillStyle = '#dc2626';
+    // Burgundy diesel center stripe
+    ctx.fillStyle = '#7c1e2c';
     ctx.fillRect(7.5, 16.5, 51, 3.6);
     // Steel hold-down straps
     ctx.fillStyle = '#334155';
@@ -1734,8 +1734,8 @@ export class SpriteAtlas {
       ctx.fill();
     }
 
-    // Cobalt tie-down straps
-    ctx.fillStyle = '#2563eb';
+    // Teal tie-down straps
+    ctx.fillStyle = '#1aa8a4';
     ctx.fillRect(19.5, 17, 3, 8.5);
     ctx.fillRect(43.5, 17, 3, 8.5);
   }
@@ -1758,7 +1758,7 @@ export class SpriteAtlas {
     ctx.fillStyle = '#22d3ee';
     roundRectPath(ctx, 13, 18.2, 22, 3.2, 1.5);
     ctx.fill();
-    ctx.fillStyle = '#e879f9';
+    ctx.fillStyle = '#1aa8a4';
     roundRectPath(ctx, 39, 18.2, 14, 3.2, 1.5);
     ctx.fill();
 
@@ -2527,7 +2527,7 @@ export class SpriteAtlas {
       ctx.lineTo(bounds.centerX, depotY + 4);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#2563eb';
+      ctx.fillStyle = '#1aa8a4';
       ctx.fillRect(bounds.left + 2, depotY + depotH * 0.56, bounds.width - 4, 6.5);
     } else {
       // Neo-Tokyo sleek glass & neon terminal canopy

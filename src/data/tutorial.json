@@ -1,0 +1,627 @@
+{
+  "game": "Ironline Tycoon: Rail Empire",
+  "locale": "en",
+  "version": 1,
+  "description": "Guided first 10 minutes. One action per step, a highlight on the target, at most 2 dialogue bubbles per step and at most 2 lines per bubble.",
+  "rules": {
+    "max_lines_per_bubble": 2,
+    "max_bubbles_per_step": 2,
+    "player_can_skip_tutorial": true,
+    "skip_label_key": "tutorial.skip",
+    "never_block_input_except_spotlight_steps": true,
+    "resume_after_restart": true,
+    "idle_rehint_seconds": 12
+  },
+  "speakers": {
+    "clara": {
+      "name": "Clara Vance",
+      "portrait": "portrait_clara"
+    },
+    "barnaby": {
+      "name": "Barnaby Quill",
+      "portrait": "portrait_barnaby"
+    },
+    "bruno": {
+      "name": "Bruno Castell",
+      "portrait": "portrait_bruno"
+    },
+    "priya": {
+      "name": "Priya Raman",
+      "portrait": "portrait_priya"
+    },
+    "dot": {
+      "name": "Dot Bellweather",
+      "portrait": "portrait_dot"
+    },
+    "otto": {
+      "name": "Professor Otto Lindqvist",
+      "portrait": "portrait_otto"
+    }
+  },
+  "steps": [
+    {
+      "id": "tut_01_welcome",
+      "step": 1,
+      "approx_minute": "0:00",
+      "trigger": {
+        "type": "game_loaded",
+        "detail": "Oakridge Valley diorama is live; Pinecrest Local is already running with Old Brass No. 4."
+      },
+      "highlight": {
+        "type": "none",
+        "target": null,
+        "note": "Let the player watch the train for a moment. No dimming."
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Morning, boss! Oakridge is all yours."
+        },
+        {
+          "speaker": "clara",
+          "text": "Old Brass No. 4 is ready to roll. Let's earn!"
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Player taps the bubble or 4 seconds pass.",
+      "skippable": false,
+      "auto_advance_seconds": 4
+    },
+    {
+      "id": "tut_02_first_delivery",
+      "step": 2,
+      "approx_minute": "0:10",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_01_welcome"
+      },
+      "highlight": {
+        "type": "world",
+        "target": "train.oak_t0",
+        "effect": "soft_glow",
+        "note": "Follow the train; coins fly to the cash pill on arrival."
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Watch her go! Every delivery drops coins."
+        }
+      ],
+      "reward": {
+        "type": "none",
+        "note": "The normal delivery payout is the reward."
+      },
+      "complete_when": "First delivery arrives and coins reach the cash counter.",
+      "skippable": false
+    },
+    {
+      "id": "tut_03_tap_boost",
+      "step": 3,
+      "approx_minute": "0:25",
+      "trigger": {
+        "type": "delivery_count",
+        "count": 1
+      },
+      "highlight": {
+        "type": "world",
+        "target": "rails.oak_t0",
+        "effect": "tap_ripple_hint",
+        "pointer": "tap"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Tap the rails to give her a boost!"
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 10
+      },
+      "complete_when": "Player taps the rails 3 times.",
+      "skippable": false
+    },
+    {
+      "id": "tut_04_first_upgrade",
+      "step": 4,
+      "approx_minute": "0:45",
+      "trigger": {
+        "type": "cash_at_least",
+        "amount": 15
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "card.track.oak_t0.upgrade",
+        "effect": "spotlight_dim_rest",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Upgrade time! Faster trains, fatter wallets."
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 25
+      },
+      "complete_when": "Pinecrest Local upgraded at least once.",
+      "skippable": false
+    },
+    {
+      "id": "tut_05_upgrade_again",
+      "step": 5,
+      "approx_minute": "1:15",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_04_first_upgrade"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "card.track.oak_t0.upgrade",
+        "effect": "pulse",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "bruno",
+          "text": "Bruno here! Let's make this engine sing!"
+        },
+        {
+          "speaker": "clara",
+          "text": "Upgrade twice more. Hear that happy gearbox?"
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 40
+      },
+      "complete_when": "Pinecrest Local upgraded 2 more times.",
+      "skippable": false
+    },
+    {
+      "id": "tut_06_pan_zoom",
+      "step": 6,
+      "approx_minute": "1:45",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_05_upgrade_again"
+      },
+      "highlight": {
+        "type": "world",
+        "target": "city_map",
+        "effect": "drag_hand_hint",
+        "pointer": "drag"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Drag to explore the city. Pinch to zoom!"
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Player pans the map once and zooms once.",
+      "skippable": false,
+      "fallback": "If no pan after 12 seconds, show the hint again. Never block."
+    },
+    {
+      "id": "tut_07_tap_station",
+      "step": 7,
+      "approx_minute": "2:10",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_06_pan_zoom"
+      },
+      "highlight": {
+        "type": "world",
+        "target": "building.central_station",
+        "effect": "outline_glow",
+        "pointer": "tap"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Tap the station to see what's inside."
+        }
+      ],
+      "reward": {
+        "type": "gems",
+        "amount": 2
+      },
+      "complete_when": "Station info panel opened.",
+      "skippable": false
+    },
+    {
+      "id": "tut_08_follow_train",
+      "step": 8,
+      "approx_minute": "2:30",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_07_tap_station"
+      },
+      "highlight": {
+        "type": "world",
+        "target": "train.oak_t0",
+        "effect": "outline_glow",
+        "pointer": "tap"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Tap a train to follow it and see where it's going."
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Camera follows a train for 3 seconds, then the destination label shows.",
+      "skippable": false,
+      "on_complete_dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Timber to the mill! That's where the money grows."
+        }
+      ]
+    },
+    {
+      "id": "tut_09_unlock_line",
+      "step": 9,
+      "approx_minute": "3:00",
+      "trigger": {
+        "type": "cash_at_least",
+        "amount": 180
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "card.track.oak_t1.build",
+        "effect": "spotlight_dim_rest",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Millbrook Branch is for sale. Let's grow!"
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 60
+      },
+      "complete_when": "Millbrook Branch built.",
+      "skippable": false,
+      "on_complete_dialogue": [
+        {
+          "speaker": "clara",
+          "text": "A new line! The valley's getting busy."
+        }
+      ]
+    },
+    {
+      "id": "tut_10_hire_clara",
+      "step": 10,
+      "approx_minute": "3:40",
+      "trigger": {
+        "type": "cash_at_least",
+        "amount": 250
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "tab.crew",
+        "effect": "badge_pulse",
+        "pointer": "arrow_bounce",
+        "then": "card.manager.mgr_clara.hire"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Hire me and I'll dispatch trains while you relax."
+        }
+      ],
+      "reward": {
+        "type": "gems",
+        "amount": 5
+      },
+      "complete_when": "Clara Vance hired; Oakridge auto-dispatch active.",
+      "skippable": false,
+      "on_complete_dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Done! I'll keep the trains moving, boss."
+        }
+      ]
+    },
+    {
+      "id": "tut_11_open_sawmill",
+      "step": 11,
+      "approx_minute": "4:30",
+      "trigger": {
+        "type": "cash_at_least",
+        "amount": 200,
+        "and": "step_completed:tut_10_hire_clara"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "tab.factory",
+        "effect": "badge_pulse",
+        "pointer": "arrow_bounce",
+        "then": "card.factory.oak_sawmill.open"
+      },
+      "dialogue": [
+        {
+          "speaker": "bruno",
+          "text": "Factories boost cargo value. More value, more cash!"
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 100
+      },
+      "complete_when": "Oakridge Sawmill opened.",
+      "skippable": false
+    },
+    {
+      "id": "tut_12_bulk_buy",
+      "step": 12,
+      "approx_minute": "5:15",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_11_open_sawmill"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "control.bulk_toggle",
+        "effect": "pulse",
+        "pointer": "tap"
+      },
+      "dialogue": [
+        {
+          "speaker": "bruno",
+          "text": "Try the x10 button. My thumbs thank you."
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Bulk toggle switched to x10 (or higher) and one upgrade bought.",
+      "skippable": false
+    },
+    {
+      "id": "tut_13_first_contract",
+      "step": 13,
+      "approx_minute": "6:00",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_12_bulk_buy"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "tab.goals",
+        "effect": "badge_pulse",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "priya",
+          "text": "Contracts pay cash and gems. Easy money."
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Goals tab opened and the Timber Run contract is visible.",
+      "skippable": false
+    },
+    {
+      "id": "tut_14_claim_contract",
+      "step": 14,
+      "approx_minute": "6:45",
+      "trigger": {
+        "type": "contract_complete",
+        "contract": "ctr_first_haul"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "card.contract.ctr_first_haul.claim",
+        "effect": "spotlight_dim_rest",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Contract done. You're on a roll, boss."
+        }
+      ],
+      "reward": {
+        "type": "contract_reward",
+        "note": "Normal contract payout: cash plus 10 gems."
+      },
+      "complete_when": "Timber Run reward claimed.",
+      "skippable": false
+    },
+    {
+      "id": "tut_15_rival_arrives",
+      "step": 15,
+      "approx_minute": "7:15",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_14_claim_contract"
+      },
+      "highlight": {
+        "type": "none",
+        "target": null,
+        "note": "Barnaby's portrait slides in. No highlight; story beat only."
+      },
+      "dialogue": [
+        {
+          "speaker": "barnaby",
+          "text": "Well, well. A new tycoon. How... quaint."
+        },
+        {
+          "speaker": "clara",
+          "text": "Ignore him, boss. Let's out-earn him."
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "Player taps the bubble or 5 seconds pass.",
+      "skippable": false,
+      "auto_advance_seconds": 5
+    },
+    {
+      "id": "tut_16_third_line",
+      "step": 16,
+      "approx_minute": "7:45",
+      "trigger": {
+        "type": "cash_at_least",
+        "amount": 1800
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "card.track.oak_t2.build",
+        "effect": "pulse",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "Timberline Loop is next. Three lines, big money!"
+        }
+      ],
+      "reward": {
+        "type": "cash",
+        "amount": 200
+      },
+      "complete_when": "Timberline Loop built.",
+      "skippable": false,
+      "fallback": "If cash is short, skip ahead to tut_17 and return here when affordable."
+    },
+    {
+      "id": "tut_17_daily_reward",
+      "step": 17,
+      "approx_minute": "8:30",
+      "trigger": {
+        "type": "step_completed_any",
+        "steps": [
+          "tut_16_third_line",
+          "tut_15_rival_arrives"
+        ],
+        "min_elapsed_seconds": 480
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "hud.daily_gift",
+        "effect": "badge_pulse",
+        "pointer": "arrow_bounce"
+      },
+      "dialogue": [
+        {
+          "speaker": "dot",
+          "text": "Now arriving: your daily reward!"
+        }
+      ],
+      "reward": {
+        "type": "daily_reward",
+        "day": 1,
+        "note": "Day 1 Welcome Bonus: 15 gems plus cash."
+      },
+      "complete_when": "Day 1 daily reward claimed.",
+      "skippable": false
+    },
+    {
+      "id": "tut_18_optional_boost",
+      "step": 18,
+      "approx_minute": "9:00",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_17_daily_reward"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "hud.income_boost",
+        "effect": "soft_glow",
+        "note": "Optional. Never blocks the tutorial."
+      },
+      "dialogue": [
+        {
+          "speaker": "dot",
+          "text": "Want double income? It's optional, star!"
+        }
+      ],
+      "reward": {
+        "type": "boost",
+        "multiplier": 2,
+        "duration_minutes": 5,
+        "optional": true,
+        "source": "rewarded_video_or_free_first_time"
+      },
+      "complete_when": "Player takes or dismisses the boost.",
+      "skippable": false,
+      "optional": true
+    },
+    {
+      "id": "tut_19_tease_redrock",
+      "step": 19,
+      "approx_minute": "9:30",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_18_optional_boost"
+      },
+      "highlight": {
+        "type": "ui",
+        "target": "hud.district_map",
+        "effect": "lock_shimmer",
+        "pointer": "tap"
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "See that canyon? Redrock opens at $150K."
+        },
+        {
+          "speaker": "barnaby",
+          "text": "Redrock? I was going to buy that canyon."
+        }
+      ],
+      "reward": {
+        "type": "none"
+      },
+      "complete_when": "District map opened or bubble dismissed.",
+      "skippable": false
+    },
+    {
+      "id": "tut_20_free_play",
+      "step": 20,
+      "approx_minute": "10:00",
+      "trigger": {
+        "type": "step_completed",
+        "step": "tut_19_tease_redrock"
+      },
+      "highlight": {
+        "type": "none",
+        "target": null
+      },
+      "dialogue": [
+        {
+          "speaker": "clara",
+          "text": "The railway is yours, boss. Go make it legendary!"
+        },
+        {
+          "speaker": "dot",
+          "text": "Come back tomorrow for Day 2. Bigger prize!"
+        }
+      ],
+      "reward": {
+        "type": "gems",
+        "amount": 10,
+        "label": "Tutorial complete"
+      },
+      "complete_when": "Tutorial marked complete. All hints turn off.",
+      "skippable": false
+    }
+  ]
+}

@@ -5,9 +5,7 @@
  */
 
 import type {
-  ActiveEvent,
   BulkMode,
-  RegionDef,
   RegionId,
   TabId,
 } from '../core/types.ts';
@@ -37,22 +35,17 @@ import {
 import { BillingService } from '../monetization/BillingService.ts';
 import { haptics } from '../audio/Haptics.ts';
 import { audioEngine } from '../audio/AudioEngine.ts';
+import { ICONS, locoIcon } from './icons.ts';
+import type { AdPortalId } from '../monetization/ads/types.ts';
+import { portalHidesIap, portalRequiresBreakAds } from '../monetization/ads/portalDetect.ts';
+import { isDebugMode } from './debugFlag.ts';
+import { CITY_BUILDINGS } from '../render/iso/IsoCity.ts';
+import { ui } from '../data/locales.ts';
+import { portraitSvg, speakerName } from './portraits.ts';
+import { TutorialDirector } from './TutorialDirector.ts';
 
-type ModalId = 'none' | 'offline' | 'daily' | 'ipo' | 'settings';
-
-const REGION_EMOJIS: Record<RegionId, string> = {
-  oakridge: '🌲',
-  redrock: '🏜️',
-  alpine: '🏔️',
-  neotokyo: '🌆',
-};
-
-const LOCO_EMOJIS: Record<RegionDef['locoClass'], string> = {
-  steam: '🚂',
-  diesel: '🚆',
-  electric: '🚄',
-  maglev: '🚅',
-};
+type ModalId = 'none' | 'offline' | 'daily' | 'ipo' | 'settings' | 'reward';
+type CitySheet = 'none' | 'upgrades' | 'shop' | 'crew' | 'goals' | 'ipo';
 
 const ROLE_LABELS: Record<string, string> = {
   auto_dispatch: 'AUTO',
@@ -62,15 +55,6 @@ const ROLE_LABELS: Record<string, string> = {
   offline_cap: 'OFFLINE',
   surge_chance: 'SURGE',
 };
-
-const TAB_DEFS: readonly { id: TabId; icon: string; label: string }[] = [
-  { id: 'tracks', icon: '🚂', label: 'Tracks' },
-  { id: 'factories', icon: '🏭', label: 'Factory' },
-  { id: 'managers', icon: '👷', label: 'Crew' },
-  { id: 'contracts', icon: '📋', label: 'Goals' },
-  { id: 'prestige', icon: '📈', label: 'IPO' },
-  { id: 'shop', icon: '🛍️', label: 'Shop' },
-];
 
 const BULK_MODES: readonly BulkMode[] = [1, 10, 100, 'MAX'];
 
@@ -98,6 +82,10 @@ export interface GameUICallbacks {
   onAdOffered?: (placementId: RewardedAdPlacementId) => void;
   onAdTapped?: (placementId: RewardedAdPlacementId) => void;
   getAdRevenueSummary?: () => { impressions: number; estRevenueUsd: number; arpdauUsd: number };
+  portal?: AdPortalId;
+  requestMidgame?: () => Promise<void>;
+  onGameplayBreak?: (paused: boolean) => void;
+  onPortalPlay?: () => Promise<void>;
 }
 
 export class GameUI {
@@ -108,11 +96,24 @@ export class GameUI {
 
   private activeTab: TabId = 'tracks';
   private activeModal: ModalId = 'none';
-  private lastSnapshot: EngineSnapshot | null = null;
   private lastDeckRenderMs = 0;
   private lastCashBounceMs = 0;
   private lastCashSeen = 0;
+  private displayedCash = 0;
   private busyAction = false;
+  private tutorial!: TutorialDirector;
+  private readonly portal: AdPortalId;
+  private citySheet: CitySheet = 'none';
+  private lastDeckSignature = '';
+  private dragPointerId: number | null = null;
+  private dragLastX = 0;
+  private dragLastY = 0;
+  private dragMoved = false;
+  private pinchStartDist = 0;
+  private pinchStartZoom = 1;
+  private readonly pointers = new Map<number, { x: number; y: number }>();
+  private rewardTitle = '';
+  private rewardBody = '';
   private unsubscribe: (() => void) | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
@@ -124,19 +125,25 @@ export class GameUI {
   private cpsValueEl!: HTMLElement;
   private gemValueEl!: HTMLElement;
   private sfxBtnEl!: HTMLButtonElement;
-  private musicBtnEl!: HTMLButtonElement;
   private fpsBtnEl!: HTMLButtonElement;
-  private eventBannerEl!: HTMLElement;
-  private eventLabelEl!: HTMLElement;
-  private eventTimerEl!: HTMLElement;
-  private overdriveLabelEl!: HTMLElement;
-  private overdriveFillEl!: HTMLElement;
   private regionStripEl!: HTMLElement;
   private overdrivePillEl!: HTMLButtonElement;
   private dailyBadgeBtnEl!: HTMLButtonElement;
   private offlineBannerEl!: HTMLButtonElement;
   private tapHintEl!: HTMLElement;
+  private coachEl!: HTMLElement;
+  private splashEl!: HTMLElement;
+  private pauseEl!: HTMLElement;
   private bulkBarEl!: HTMLElement;
+  private goalBannerEl!: HTMLElement;
+  private boostChipEl!: HTMLButtonElement;
+  private citySheetEl!: HTMLElement;
+  private buildingSheetEl!: HTMLElement;
+  private trainCardEl!: HTMLElement;
+  private rewardCardEl!: HTMLElement;
+  private mapGlowEl!: HTMLElement;
+  private loadingEl!: HTMLElement;
+  private districtChipEl!: HTMLButtonElement;
   private cardsScrollEl!: HTMLElement;
   private tabBarEl!: HTMLElement;
   private modalBackdropEl!: HTMLElement;
@@ -155,6 +162,8 @@ export class GameUI {
     this.engine = engine;
     this.billing = billing;
     this.callbacks = callbacks;
+    this.portal = callbacks.portal ?? billing.adPortal;
+    this.tutorial = new TutorialDirector(engine);
 
     this.buildShell();
     this.bindEvents();
@@ -171,10 +180,27 @@ export class GameUI {
 
     this.unsubscribe = this.engine.subscribe((snap) => this.onSnapshot(snap));
 
-    // Surface offline earnings modal gracefully on return (never spam empty cold start)
     const pending = this.engine.getPendingOffline();
-    if (pending && pending.earned > 0 && pending.elapsedSec >= 60) {
+    if (pending && pending.earned > 0) {
       this.openModal('offline');
+    } else if (this.engine.canClaimDailyToday()) {
+      this.openModal('daily');
+    }
+
+    this.syncCoach();
+    this.loadingEl.classList.add('hidden');
+    if (portalRequiresBreakAds(this.portal)) {
+      this.splashEl.classList.remove('hidden');
+    }
+  }
+
+  public setPauseOverlay(visible: boolean, reason: 'ad' | 'resume_gate' = 'ad'): void {
+    this.pauseEl.classList.toggle('hidden', !visible);
+    this.pauseEl.dataset.reason = reason;
+    const label = this.pauseEl.querySelector('.pause-copy');
+    if (label) {
+      label.textContent =
+        reason === 'resume_gate' ? 'Tap to continue dispatching' : 'Ad break — railway paused';
     }
   }
 
@@ -200,84 +226,121 @@ export class GameUI {
 
   private buildShell(): void {
     this.root.innerHTML = `
-      <div class="app-shell">
-        <header class="top-hud">
-          <div class="hud-kpis">
-            <div class="hud-cash-pill" id="hud-cash-pill" aria-label="Cash balance">
-              <div class="cash-row">
-                <span class="cash-coin-dot" aria-hidden="true"></span>
-                <span class="cash-value num" id="hud-cash-value">$0</span>
-              </div>
-              <span class="cps-value num" id="hud-cps-value">$0/s</span>
+      <div class="app-shell city-play">
+        <canvas class="game-canvas" id="game-canvas"></canvas>
+
+        <div class="city-top">
+          <div class="city-cash hud-cash-pill" id="hud-cash-pill" aria-label="Cash balance">
+            <div class="cash-row">
+              <span class="cash-coin-dot" aria-hidden="true">${ICONS.coin}</span>
+              <span class="cash-value num" id="hud-cash-value">$0</span>
             </div>
-            <div class="hud-gem-pill" aria-label="Gems balance">
-              <span class="gem-icon" aria-hidden="true">💎</span>
-              <span class="gem-value num" id="hud-gem-value">0</span>
-            </div>
+            <span class="cps-value num" id="hud-cps-value">$0/s</span>
+          </div>
+          <div class="hud-gem-pill" aria-label="Gems balance">
+            <span class="gem-icon" aria-hidden="true">${ICONS.gem}</span>
+            <span class="gem-value num" id="hud-gem-value">0</span>
           </div>
           <div class="hud-actions">
-            <button type="button" class="hud-icon-btn" id="btn-sfx" aria-label="Toggle sound effects" title="SFX">🔊</button>
-            <button type="button" class="hud-icon-btn" id="btn-music" aria-label="Toggle music" title="Music">🎵</button>
-            <button type="button" class="hud-icon-btn fps-badge is-good num" id="btn-settings" aria-label="Settings and FPS" title="Settings">60</button>
+            <button type="button" class="hud-icon-btn" id="btn-daily" aria-label="Daily rewards">${ICONS.gift}<span class="tab-dot hidden" id="daily-dot"></span></button>
+            <button type="button" class="hud-icon-btn" id="btn-sfx" aria-label="Toggle sound effects">${ICONS.sound}</button>
+            <button type="button" class="hud-icon-btn" id="btn-settings" aria-label="Settings">${ICONS.settings}</button>
           </div>
-        </header>
-
-        <section class="event-ribbon" aria-live="polite">
-          <div class="event-banner event-idle" id="event-banner">
-            <span class="event-label" id="event-label">All Lines Nominal</span>
-            <span class="event-timer num" id="event-timer">LIVE</span>
-          </div>
-          <div class="overdrive-meter">
-            <span class="overdrive-meter-label" id="overdrive-label">BOOST</span>
-            <div class="overdrive-track">
-              <div class="overdrive-fill" id="overdrive-fill" style="transform: scaleX(0)"></div>
-            </div>
-          </div>
-        </section>
-
-        <nav class="region-strip" id="region-strip" aria-label="Rail regions"></nav>
-
-        <main class="viewport-wrap" id="viewport-wrap">
-          <canvas class="game-canvas" id="game-canvas"></canvas>
-          <button type="button" class="daily-badge-btn" id="btn-daily" aria-label="Daily rewards">
-            🎁 <span>Daily</span>
-            <span class="tab-dot hidden" id="daily-dot"></span>
-          </button>
-          <button type="button" class="offline-banner hidden" id="offline-banner"></button>
-          <div class="tap-boost-hint" id="tap-hint">Tap rails to boost!</div>
-          <button type="button" class="overdrive-pill" id="overdrive-pill">
-            ⚡ <span>Tap Boost</span>
-          </button>
-        </main>
-
-        <section class="deck">
-          <div class="bulk-bar" id="bulk-bar">
-            <span class="bulk-label" id="deck-context-label">Track Upgrades</span>
-            <div class="bulk-group" role="group" aria-label="Bulk upgrade quantity">
-              ${BULK_MODES.map(
-                (m) => `<button type="button" class="bulk-btn num" data-bulk="${m}">${m === 'MAX' ? 'MAX' : `x${m}`}</button>`,
-              ).join('')}
-            </div>
-          </div>
-          <div class="cards-scroll" id="cards-scroll"></div>
-        </section>
-
-        <nav class="tab-bar" id="tab-bar" aria-label="Main navigation">
-          ${TAB_DEFS.map(
-            (t) => `
-            <button type="button" class="tab-btn${t.id === this.activeTab ? ' active' : ''}" data-tab="${t.id}">
-              <span class="tab-icon" aria-hidden="true">${t.icon}</span>
-              <span class="tab-label">${t.label}</span>
-              <span class="tab-dot hidden" data-tab-dot="${t.id}"></span>
-            </button>`,
-          ).join('')}
-        </nav>
-
-        <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
-          <div class="modal-card" id="modal-card"></div>
         </div>
 
+        <button type="button" class="goal-banner" id="goal-banner">
+          <div class="goal-kicker">Next goal</div>
+          <div class="goal-title" id="goal-title">Upgrade Pinecrest Local</div>
+          <div class="goal-bar"><span id="goal-fill" style="transform:scaleX(0.1)"></span></div>
+        </button>
+
+        <button type="button" class="district-chip" id="district-chip">Oakridge Valley</button>
+        <div class="offer-rail" id="offer-rail">
+          <button type="button" class="offer-bubble" id="offer-surge">3× Surge</button>
+          <button type="button" class="offer-bubble" data-sheet="goals">Contracts</button>
+        </div>
+        <div class="objective-row" id="objective-row"></div>
+
+        <div class="event-banner event-idle hidden" id="event-banner">
+          <span class="event-label" id="event-label">Next unlock</span>
+          <span class="event-timer num" id="event-timer"></span>
+        </div>
+        <div class="overdrive-meter hidden">
+          <span class="overdrive-meter-label" id="overdrive-label">BOOST</span>
+          <div class="overdrive-fill" id="overdrive-fill"></div>
+        </div>
+        <nav class="region-strip hidden" id="region-strip"></nav>
+        <button type="button" class="offline-banner hidden" id="offline-banner"></button>
+        <div class="tap-boost-hint hidden" id="tap-hint">Tap a station to upgrade</div>
+        <button type="button" class="overdrive-pill hidden" id="overdrive-pill">${ICONS.bolt}<span>Boost</span></button>
+        <div class="bulk-bar hidden" id="bulk-bar">
+          <span class="bulk-label" id="deck-context-label">Upgrades</span>
+          <div class="bulk-group">
+            ${BULK_MODES.map(
+              (m) => `<button type="button" class="bulk-btn num" data-bulk="${m}">${m === 'MAX' ? 'MAX' : `x${m}`}</button>`,
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="map-glow hidden" id="map-glow"></div>
+
+        <div class="guide-card hidden" id="coach-card" role="status">
+          <div class="guide-face" id="coach-portrait" aria-hidden="true"></div>
+          <div class="guide-copy">
+            <strong id="coach-title">Clara Vance</strong>
+            <span id="coach-body">Morning, boss! Oakridge is all yours.</span>
+          </div>
+          <div class="guide-actions">
+            <button type="button" class="guide-skip" id="coach-skip">${ui('tutorial.skip')}</button>
+            <button type="button" class="guide-next" id="coach-next">${ui('btn.next')}</button>
+            <button type="button" class="guide-later hidden" id="coach-later">${ui('btn.later')}</button>
+          </div>
+        </div>
+
+        <div class="building-sheet hidden" id="building-sheet"></div>
+        <div class="train-card hidden" id="train-card"></div>
+        <div class="reward-card hidden" id="reward-card"></div>
+
+        <div class="city-sheet hidden" id="city-sheet">
+          <div class="sheet-tabs" id="sheet-tabs">
+            <button type="button" data-sheet-tab="tracks">Tracks</button>
+            <button type="button" data-sheet-tab="factories">Factory</button>
+            <button type="button" data-sheet-tab="managers">Crew</button>
+          </div>
+          <div class="cards-scroll" id="cards-scroll"></div>
+        </div>
+
+        <nav class="city-dock" id="tab-bar" aria-label="Main navigation">
+          <button type="button" class="dock-btn" data-sheet="shop">${ICONS.shop}<div>Shop</div></button>
+          <button type="button" class="dock-btn income" id="btn-income-boost"><span>x2</span><div id="boost-timer">Income</div></button>
+          <button type="button" class="dock-btn" data-sheet="upgrades">${ICONS.tracks}<div>Build</div></button>
+          <button type="button" class="dock-btn" data-sheet="goals">${ICONS.goals}<div>Cards</div><span class="tab-dot hidden" data-tab-dot="contracts"></span></button>
+        </nav>
+
+        <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+          <div class="modal-card" id="modal-card"></div>
+        </div>
         <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+        <div class="loading-splash" id="loading-splash">
+          <div class="splash-logo" aria-hidden="true">🚂</div>
+          <h1>IRONLINE</h1>
+          <div class="splash-sub">Rail Empire</div>
+          <div class="loading-bar"><span></span></div>
+          <div class="splash-load">Loading the city…</div>
+        </div>
+
+        <div class="portal-splash hidden" id="portal-splash">
+          <div class="portal-splash-card">
+            <div class="portal-kicker">Ironline Tycoon</div>
+            <div class="portal-title">Rail Empire</div>
+            <p>Explore the city, upgrade stations, and follow your trains. Optional videos boost profit.</p>
+            <button type="button" class="buy-btn buy-brass portal-play" id="btn-portal-play"><span>Play</span></button>
+          </div>
+        </div>
+        <button type="button" class="pause-overlay hidden" id="pause-overlay">
+          <span class="pause-copy">Ad break — railway paused</span>
+        </button>
       </div>
     `;
 
@@ -288,21 +351,27 @@ export class GameUI {
     this.cpsValueEl = this.root.querySelector('#hud-cps-value') as HTMLElement;
     this.gemValueEl = this.root.querySelector('#hud-gem-value') as HTMLElement;
     this.sfxBtnEl = this.root.querySelector('#btn-sfx') as HTMLButtonElement;
-    this.musicBtnEl = this.root.querySelector('#btn-music') as HTMLButtonElement;
     this.fpsBtnEl = this.root.querySelector('#btn-settings') as HTMLButtonElement;
-    this.eventBannerEl = this.root.querySelector('#event-banner') as HTMLElement;
-    this.eventLabelEl = this.root.querySelector('#event-label') as HTMLElement;
-    this.eventTimerEl = this.root.querySelector('#event-timer') as HTMLElement;
-    this.overdriveLabelEl = this.root.querySelector('#overdrive-label') as HTMLElement;
-    this.overdriveFillEl = this.root.querySelector('#overdrive-fill') as HTMLElement;
     this.regionStripEl = this.root.querySelector('#region-strip') as HTMLElement;
     this.overdrivePillEl = this.root.querySelector('#overdrive-pill') as HTMLButtonElement;
     this.dailyBadgeBtnEl = this.root.querySelector('#btn-daily') as HTMLButtonElement;
     this.offlineBannerEl = this.root.querySelector('#offline-banner') as HTMLButtonElement;
     this.tapHintEl = this.root.querySelector('#tap-hint') as HTMLElement;
+    this.coachEl = this.root.querySelector('#coach-card') as HTMLElement;
+    this.splashEl = this.root.querySelector('#portal-splash') as HTMLElement;
+    this.pauseEl = this.root.querySelector('#pause-overlay') as HTMLElement;
     this.bulkBarEl = this.root.querySelector('#bulk-bar') as HTMLElement;
     this.cardsScrollEl = this.root.querySelector('#cards-scroll') as HTMLElement;
     this.tabBarEl = this.root.querySelector('#tab-bar') as HTMLElement;
+    this.goalBannerEl = this.root.querySelector('#goal-banner') as HTMLElement;
+    this.boostChipEl = this.root.querySelector('#btn-income-boost') as HTMLButtonElement;
+    this.citySheetEl = this.root.querySelector('#city-sheet') as HTMLElement;
+    this.buildingSheetEl = this.root.querySelector('#building-sheet') as HTMLElement;
+    this.trainCardEl = this.root.querySelector('#train-card') as HTMLElement;
+    this.rewardCardEl = this.root.querySelector('#reward-card') as HTMLElement;
+    this.mapGlowEl = this.root.querySelector('#map-glow') as HTMLElement;
+    this.loadingEl = this.root.querySelector('#loading-splash') as HTMLElement;
+    this.districtChipEl = this.root.querySelector('#district-chip') as HTMLButtonElement;
     this.modalBackdropEl = this.root.querySelector('#modal-backdrop') as HTMLElement;
     this.modalCardEl = this.root.querySelector('#modal-card') as HTMLElement;
     this.toastStackEl = this.root.querySelector('#toast-stack') as HTMLElement;
@@ -316,15 +385,67 @@ export class GameUI {
     };
     window.addEventListener('pointerdown', unlockAudio, { passive: true });
 
-    // Interactive Canvas tap-to-boost
     this.canvasEl.addEventListener('pointerdown', (e: PointerEvent) => {
       audioEngine.unlock();
-      this.engine.handleCanvasTap(e.clientX, e.clientY);
-      if (!this.tapHintDismissed) {
-        this.tapHintDismissed = true;
-        this.tapHintEl.classList.add('hidden');
+      this.canvasEl.setPointerCapture(e.pointerId);
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pointers.size === 1) {
+        this.dragPointerId = e.pointerId;
+        this.dragLastX = e.clientX;
+        this.dragLastY = e.clientY;
+        this.dragMoved = false;
+      } else if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        this.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        this.pinchStartZoom = this.engine.getCamera().zoom;
       }
     });
+    this.canvasEl.addEventListener('pointermove', (e: PointerEvent) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pointers.size === 2) {
+        const pts = [...this.pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (this.pinchStartDist > 0) {
+          const rect = this.canvasEl.getBoundingClientRect();
+          const factor = dist / this.pinchStartDist;
+          const target = this.pinchStartZoom * factor;
+          this.engine.zoomCamera(target / this.engine.getCamera().zoom, e.clientX - rect.left, e.clientY - rect.top);
+        }
+        this.dragMoved = true;
+        return;
+      }
+      if (this.dragPointerId !== e.pointerId) return;
+      const dx = e.clientX - this.dragLastX;
+      const dy = e.clientY - this.dragLastY;
+      if (Math.hypot(dx, dy) > 6) this.dragMoved = true;
+      if (this.dragMoved) {
+        this.engine.panCamera(dx, dy);
+        this.tutorial.note('pan');
+        this.dragLastX = e.clientX;
+        this.dragLastY = e.clientY;
+      }
+    });
+    const endPointer = (e: PointerEvent) => {
+      this.pointers.delete(e.pointerId);
+      if (this.dragPointerId === e.pointerId && !this.dragMoved) {
+        this.handleCityTap(e.clientX, e.clientY);
+      }
+      if (this.pointers.size < 2) this.pinchStartDist = 0;
+      if (this.dragPointerId === e.pointerId) this.dragPointerId = null;
+    };
+    this.canvasEl.addEventListener('pointerup', endPointer);
+    this.canvasEl.addEventListener('pointercancel', endPointer);
+    this.canvasEl.addEventListener(
+      'wheel',
+      (e: WheelEvent) => {
+        e.preventDefault();
+        const rect = this.canvasEl.getBoundingClientRect();
+        this.engine.zoomCamera(e.deltaY > 0 ? 0.92 : 1.08, e.clientX - rect.left, e.clientY - rect.top);
+        this.tutorial.note('zoom');
+      },
+      { passive: false },
+    );
 
     // Overdrive pill tap (triggers boost directly from thumb edge!)
     this.overdrivePillEl.addEventListener('click', () => {
@@ -345,15 +466,6 @@ export class GameUI {
       this.showToast(!s.sfxEnabled ? 'SFX enabled' : 'SFX muted', 'info');
     });
 
-    this.musicBtnEl.addEventListener('click', () => {
-      audioEngine.unlock();
-      const s = this.engine.getState().settings;
-      this.engine.updateSettings({ musicEnabled: !s.musicEnabled });
-      haptics.light();
-      this.renderHudControls();
-      this.showToast(!s.musicEnabled ? 'Ambient rail music on' : 'Music paused', 'info');
-    });
-
     this.fpsBtnEl.addEventListener('click', () => {
       haptics.light();
       this.openModal('settings');
@@ -362,6 +474,64 @@ export class GameUI {
     this.dailyBadgeBtnEl.addEventListener('click', () => {
       haptics.light();
       this.openModal('daily');
+    });
+
+    this.boostChipEl.addEventListener('click', () => {
+      void this.watchBoostAd();
+    });
+    this.root.querySelector('#offer-surge')?.addEventListener('click', () => {
+      void this.watchBoostAd();
+    });
+    this.districtChipEl.addEventListener('click', () => {
+      this.tutorial.noteMapOpened();
+      this.cycleDistrict();
+    });
+    this.root.querySelector('#coach-skip')?.addEventListener('click', () => {
+      this.tutorial.skip();
+      this.syncCoach();
+    });
+    this.root.querySelector('#coach-next')?.addEventListener('click', () => {
+      this.tutorial.note('dismiss_bubble');
+      this.syncCoach();
+    });
+    this.root.querySelector('#coach-later')?.addEventListener('click', () => {
+      this.tutorial.note('dismiss_boost');
+      this.syncCoach();
+    });
+    this.coachEl.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      this.tutorial.note('dismiss_bubble');
+      this.syncCoach();
+    });
+    this.root.querySelector('#sheet-tabs')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sheet-tab]');
+      if (!btn) return;
+      this.activeTab = btn.dataset.sheetTab as TabId;
+      this.lastDeckSignature = '';
+      this.renderDeck(true);
+    });
+    this.goalBannerEl.addEventListener('click', () => {
+      this.openCitySheet('upgrades');
+    });
+    this.tabBarEl.addEventListener('click', (e) => {
+      const sheetBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sheet]');
+      if (!sheetBtn) return;
+      const sheet = sheetBtn.dataset.sheet as CitySheet;
+      this.openCitySheet(this.citySheet === sheet ? 'none' : sheet);
+    });
+    this.buildingSheetEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
+      if (!btn) return;
+      void this.handleDeckAction(btn.dataset.action!, btn.dataset.id ?? '', btn);
+    });
+    this.trainCardEl.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-close-train]')) {
+        this.engine.followTrain(null);
+        this.trainCardEl.classList.add('hidden');
+      }
+    });
+    this.rewardCardEl.addEventListener('click', () => {
+      this.rewardCardEl.classList.add('hidden');
     });
 
     this.offlineBannerEl.addEventListener('click', () => {
@@ -401,6 +571,7 @@ export class GameUI {
       const raw = btn.dataset.bulk!;
       const mode: BulkMode = raw === 'MAX' ? 'MAX' : (Number(raw) as BulkMode);
       this.engine.setBulkMode(mode);
+      if (mode === 10 || mode === 100 || mode === 'MAX') this.tutorial.note('bulk');
       haptics.light();
       this.renderBulkBar();
       this.renderDeck(true);
@@ -443,6 +614,20 @@ export class GameUI {
       this.engine.resize();
       this.updateHudCashTarget();
     });
+
+    this.splashEl.querySelector('#btn-portal-play')?.addEventListener('click', () => {
+      void this.handlePortalPlay();
+    });
+
+    this.pauseEl.addEventListener('click', () => {
+      this.callbacks.onGameplayBreak?.(false);
+    });
+  }
+
+  private async handlePortalPlay(): Promise<void> {
+    audioEngine.unlock();
+    this.splashEl.classList.add('hidden');
+    await this.callbacks.onPortalPlay?.();
   }
 
   private updateHudCashTarget(): void {
@@ -455,10 +640,9 @@ export class GameUI {
   }
 
   private onSnapshot(snap: EngineSnapshot): void {
-    this.lastSnapshot = snap;
-
     // Instant KPI updates (cached text nodes only — zero DOM reconstruction!)
-    this.cashValueEl.textContent = formatMoney(snap.cash);
+    this.displayedCash = this.tickToward(this.displayedCash, snap.cash);
+    this.cashValueEl.textContent = formatMoney(this.displayedCash);
     this.cpsValueEl.textContent = `${formatMoney(snap.cashPerSec)}/s`;
     this.gemValueEl.textContent = Math.floor(snap.gems).toLocaleString();
 
@@ -472,66 +656,26 @@ export class GameUI {
     this.lastCashSeen = snap.cash;
 
     this.renderHudControls();
-    this.renderEventRibbon(snap.activeEvent, snap.activeBoostSec);
-    this.renderOverdrive(snap.overdrive.meter, snap.overdrive.active, snap.overdrive.remainingSec);
+    this.renderBoostChip(snap.activeBoostSec);
+    this.renderGoalBanner();
+    this.renderFollowCard();
     this.renderBadges(snap);
+    this.tutorial.tick();
+    this.syncCoach();
+    this.positionMapGlow();
 
-    // Throttle scrollable deck DOM refresh (~5 Hz) to protect locked 60–120 FPS
-    if (now - this.lastDeckRenderMs >= 200) {
-      this.renderRegions();
+    // UI cadence ~4 Hz. Never rebuild the whole deck unless the signature changed.
+    if (now - this.lastDeckRenderMs >= 250) {
       this.renderDeck(false);
     }
   }
 
   private renderHudControls(): void {
     const s = this.engine.getState().settings;
-    this.sfxBtnEl.textContent = s.sfxEnabled ? '🔊' : '🔇';
+    this.sfxBtnEl.innerHTML = s.sfxEnabled ? ICONS.sound : ICONS.mute;
     this.sfxBtnEl.classList.toggle('is-muted', !s.sfxEnabled);
-    this.musicBtnEl.textContent = s.musicEnabled ? '🎵' : '🎶';
-    this.musicBtnEl.classList.toggle('is-muted', !s.musicEnabled);
-
-    const fps = this.lastSnapshot ? Math.round(this.lastSnapshot.telemetry.fps) : 60;
-    this.fpsBtnEl.textContent = `${fps}`;
-    this.fpsBtnEl.classList.toggle('is-good', fps >= 50);
-    this.fpsBtnEl.classList.toggle('is-warn', fps < 50);
-  }
-
-  private renderEventRibbon(ev: ActiveEvent | null, boostSec: number): void {
-    this.eventBannerEl.className = 'event-banner';
-    if (ev && ev.type !== 'none') {
-      if (ev.type === 'surge') {
-        this.eventBannerEl.classList.add('event-surge');
-        this.eventLabelEl.textContent = `🔥 ${ev.label} (${ev.incomeMultiplier.toFixed(1)}×)`;
-      } else if (ev.type === 'dip') {
-        this.eventBannerEl.classList.add('event-dip');
-        const disc = Math.round(ev.upgradeDiscount * 100);
-        this.eventLabelEl.textContent = `📉 ${ev.label} (-${disc}% Upgrades!)`;
-      } else {
-        this.eventBannerEl.classList.add('event-express');
-        this.eventLabelEl.textContent = `✨ ${ev.label} (${ev.incomeMultiplier.toFixed(1)}×)`;
-      }
-      this.eventTimerEl.textContent = formatDuration(ev.remainingSec);
-    } else if (boostSec > 0) {
-      this.eventBannerEl.classList.add('event-surge');
-      this.eventLabelEl.textContent = '⚡ 2× Profit Boost Active';
-      this.eventTimerEl.textContent = formatDuration(boostSec);
-    } else {
-      this.eventBannerEl.classList.add('event-idle');
-      this.eventLabelEl.textContent = 'All Lines Nominal';
-      this.eventTimerEl.textContent = 'LIVE';
-    }
-  }
-
-  private renderOverdrive(meter: number, active: boolean, remSec: number): void {
-    const pct = active ? 1 : Math.min(1, Math.max(0, meter / 100));
-    this.overdriveFillEl.style.transform = `scaleX(${pct.toFixed(3)})`;
-    this.overdriveLabelEl.textContent = active ? `OVR ${Math.ceil(remSec)}s` : `${Math.round(meter)}%`;
-
-    this.overdrivePillEl.classList.toggle('is-active', active);
-    this.overdrivePillEl.classList.toggle('is-ready', !active && meter >= 75);
-    this.overdrivePillEl.innerHTML = active
-      ? `🔥 <span>OVERDRIVE ${Math.ceil(remSec)}s</span>`
-      : `⚡ <span>Tap Boost</span>`;
+    this.fpsBtnEl.innerHTML = ICONS.settings;
+    this.fpsBtnEl.classList.remove('is-good', 'is-warn', 'fps-badge');
   }
 
   private renderBadges(snap: EngineSnapshot): void {
@@ -565,9 +709,8 @@ export class GameUI {
           data-region="${r.id}"
           data-region-id="${r.id}"
         >
-          <span>${REGION_EMOJIS[r.id]}</span>
           <span class="region-name">${r.name.split(' ')[0]}</span>
-          ${unlocked ? '' : `<span class="region-lock num">🔒${formatMoney(r.unlockCost)}</span>`}
+          ${unlocked ? '' : `<span class="region-lock num">${ICONS.lock}${formatMoney(r.unlockCost)}</span>`}
         </button>
       `;
     }).join('');
@@ -584,7 +727,7 @@ export class GameUI {
         managers: '12 Rail Managers',
         contracts: 'Active Contracts',
         prestige: 'Rail Baron IPO',
-        shop: this.billing.statusBadge,
+        shop: 'Station Shop',
       };
       ctxLabel.textContent = titles[this.activeTab];
     }
@@ -607,6 +750,13 @@ export class GameUI {
   private renderDeck(force: boolean): void {
     if (!force && this.activeModal !== 'none') return;
     this.lastDeckRenderMs = performance.now();
+    if (this.citySheet === 'none') return;
+    const signature = this.computeDeckSignature();
+    if (!force && signature === this.lastDeckSignature) {
+      this.refreshDeckAffordability();
+      return;
+    }
+    this.lastDeckSignature = signature;
     this.renderBulkBar();
 
     switch (this.activeTab) {
@@ -655,7 +805,7 @@ export class GameUI {
           const canBuy = state.cash >= t.unlockCost;
           return `
             <div class="upgrade-card locked${canBuy ? ' affordable' : ''}">
-              <div class="card-icon">${LOCO_EMOJIS[t.locoClass]}</div>
+              <div class="card-icon">${locoIcon(t.locoClass)}</div>
               <div class="card-body">
                 <div class="card-header">
                   <span class="card-title">${escapeHtml(t.name)}</span>
@@ -717,7 +867,7 @@ export class GameUI {
 
         return `
           <div class="upgrade-card${quote.affordable ? ' affordable' : ''}">
-            <div class="card-icon" title="Tap Dispatch">${LOCO_EMOJIS[t.locoClass]}</div>
+            <div class="card-icon" title="Tap Dispatch">${locoIcon(t.locoClass)}</div>
             <div class="card-body">
               <div class="card-header">
                 <span class="card-title">${escapeHtml(t.name)}</span>
@@ -761,7 +911,7 @@ export class GameUI {
           const canBuy = state.cash >= f.unlockCost;
           return `
             <div class="upgrade-card locked${canBuy ? ' affordable' : ''}">
-              <div class="card-icon">🏭</div>
+              <div class="card-icon">${ICONS.factory}</div>
               <div class="card-body">
                 <div class="card-header">
                   <span class="card-title">${escapeHtml(f.name)}</span>
@@ -790,7 +940,7 @@ export class GameUI {
 
         return `
           <div class="upgrade-card${quote.affordable ? ' affordable' : ''}">
-            <div class="card-icon">🏭</div>
+            <div class="card-icon">${ICONS.factory}</div>
             <div class="card-body">
               <div class="card-header">
                 <span class="card-title">${escapeHtml(f.name)}</span>
@@ -818,7 +968,24 @@ export class GameUI {
 
   private renderManagersTab(): string {
     const state = this.engine.getState();
-    return MANAGERS.map((m) => {
+    const groups: Array<{ key: string; label: string }> = [
+      { key: 'oakridge', label: 'Oakridge Valley' },
+      { key: 'redrock', label: 'Redrock Canyon' },
+      { key: 'alpine', label: 'Alpine Express' },
+      { key: 'neotokyo', label: 'Neo-Tokyo' },
+      { key: 'global', label: 'Empire Staff' },
+    ];
+    return groups
+      .map((group) => {
+        const cards = MANAGERS.filter((m) => m.regionId === group.key)
+          .map((m) => this.renderManagerCard(m, state))
+          .join('');
+        return `<div class="bulk-label">${group.label}</div>${cards}`;
+      })
+      .join('');
+  }
+
+  private renderManagerCard(m: (typeof MANAGERS)[number], state: ReturnType<GameEngine['getState']>): string {
       const rank = state.managers[m.id] ?? 0;
       const maxed = rank >= m.maxRank;
       const cost = this.engine.getManagerCost(m.id);
@@ -859,7 +1026,6 @@ export class GameUI {
           </button>
         </div>
       `;
-    }).join('');
   }
 
   private renderContractsTab(): string {
@@ -869,7 +1035,7 @@ export class GameUI {
     const streakBanner = `
       <div class="shop-card ad-card" style="margin-bottom:8px">
         <div class="shop-info">
-          <div class="shop-title">🎁 7-Day Daily Streak</div>
+          <div class="shop-title">7-Day Daily Streak</div>
           <div class="shop-desc">Day ${this.engine.getState().dailyStreak.currentDay}/7 · Free gems, cash &amp; 2× boost</div>
         </div>
         <button type="button" class="buy-btn ${dailyReady ? 'buy-brass' : 'buy-cyan'}" data-action="open_daily">
@@ -898,7 +1064,7 @@ export class GameUI {
                 </div>
                 <div class="contract-rewards">
                   <span class="reward-chip is-gold num">💰 ${formatMoney(c.rewardCash)}</span>
-                  <span class="reward-chip is-gem num">💎 ${c.rewardGems}</span>
+                  <span class="reward-chip is-gem num">${ICONS.gem} ${c.rewardGems}</span>
                   <span class="num" style="margin-left:auto;color:var(--ink-muted);font-size:11px">
                     ${c.metric === 'earnings' ? `${formatMoney(c.progress)} / ${formatMoney(c.target)}` : `${Math.floor(c.progress).toLocaleString()} / ${Math.floor(c.target).toLocaleString()}`}
                   </span>
@@ -929,7 +1095,7 @@ export class GameUI {
     return `
       <div class="prestige-panel">
         <div class="prestige-hero">
-          <div class="prestige-title">📈 Rail Baron IPO</div>
+          <div class="prestige-title">Rail Baron IPO</div>
           <div class="prestige-subtitle">
             Go public to cash in your run for permanent IPO Shares. Gems, VIP status,
             and Daily Streak stay yours forever!
@@ -1005,27 +1171,30 @@ export class GameUI {
               data-id="${ad.id}"
               ${avail.available ? '' : 'disabled'}
             >
-              <span>${label}</span>
+              <span>${label === 'WATCH AD' ? `${ICONS.video} WATCH` : label}</span>
             </button>
           </div>
         `;
       })
       .join('');
 
-    const revStats = this.callbacks.getAdRevenueSummary?.();
+    const hideIap = portalHidesIap(this.portal);
     const sandboxNotice = `
-      <div class="shop-card" style="background:rgba(15,35,54,0.65);border-style:dashed">
+      <div class="shop-card pledge-card">
         <div class="shop-info">
-          <div class="shop-badge is-popular">${escapeHtml(this.billing.statusBadge)}</div>
-          <div class="shop-title">Player-Love-First Guarantee</div>
+          <div class="shop-badge is-popular">${isDebugMode() ? escapeHtml(this.billing.statusBadge) : 'OPTIONAL BOOSTS'}</div>
+          <div class="shop-title">Play free, boost if you want</div>
           <div class="shop-desc">
-            Zero forced pop-up or banner ads. All 4 regions &amp; IPO prestige are 100% playable free.
-            ${this.billing.isSandbox && revStats ? ` · [Sandbox] Est. Ad Rev: $${revStats.estRevenueUsd.toFixed(4)} (${revStats.impressions} views)` : ''}
+            Optional rewarded videos only. Regions and IPO stay fully playable without watching.
           </div>
         </div>
-        <button type="button" class="buy-btn buy-cyan" data-action="restore_purchases">
+        ${
+          hideIap
+            ? ''
+            : `<button type="button" class="buy-btn buy-cyan" data-action="restore_purchases">
           <span>RESTORE</span>
-        </button>
+        </button>`
+        }
       </div>
     `;
 
@@ -1050,16 +1219,17 @@ export class GameUI {
       </div>
     `;
 
-    return `
-      ${sandboxNotice}
+    const iapBlock = hideIap
+      ? ''
+      : `
       <div class="vip-card">
         <div class="shop-badge is-vip">VIP RAIL BARON</div>
         <div class="shop-title">${escapeHtml(vipDef.displayName)} ${isVip ? '✓ ACTIVE' : ''}</div>
         <div class="vip-perks">
-          <div class="vip-perk">⏰ 24h Offline Cap (vs 8h)</div>
-          <div class="vip-perk">💰 2× Permanent Revenue</div>
-          <div class="vip-perk">💎 40 Daily Bonus Gems</div>
-          <div class="vip-perk">👑 +100 Welcome Gems</div>
+          <div class="vip-perk">24h Offline Cap (vs 8h)</div>
+          <div class="vip-perk">2× Permanent Revenue</div>
+          <div class="vip-perk">40 Daily Bonus Gems</div>
+          <div class="vip-perk">+100 Welcome Gems</div>
         </div>
         <button
           type="button"
@@ -1108,11 +1278,15 @@ export class GameUI {
           <span>${hasStarter ? 'OWNED' : `$${starterDef.referencePriceUsd.toFixed(2)}`}</span>
         </button>
       </div>
-
-      <div class="bulk-label" style="margin:6px 2px 2px">Optional Rewarded Videos (Zero Forced Ads)</div>
-      ${adCards}
       <div class="bulk-label" style="margin:8px 2px 2px">Gem Packs</div>
       ${gemGrid}
+    `;
+
+    return `
+      ${sandboxNotice}
+      ${iapBlock}
+      <div class="bulk-label" style="margin:6px 2px 2px">Optional rewarded videos</div>
+      ${adCards}
     `;
   }
 
@@ -1129,6 +1303,18 @@ export class GameUI {
     }
     if (action === 'open_ipo') {
       this.openModal('ipo');
+      return;
+    }
+
+    if (action === 'unlock_region') {
+      const res = this.engine.unlockRegion(id as RegionId);
+      if (res.ok) {
+        haptics.success();
+        this.showToast(`Unlocked ${REGION_MAP[id as RegionId].name}!`, 'success');
+        this.buildingSheetEl.classList.add('hidden');
+      } else {
+        this.showToast('Not enough cash to unlock this district', 'warning');
+      }
       return;
     }
 
@@ -1150,6 +1336,8 @@ export class GameUI {
       if (res.ok) {
         haptics.light();
         this.flashCard(btn);
+        this.tutorial.note('upgrade');
+        this.openBuildingSheet(id);
       }
       this.renderDeck(true);
       return;
@@ -1252,6 +1440,7 @@ export class GameUI {
           }
           haptics.success();
           audioEngine.playFanfare();
+          this.showRewardResult('Reward earned', res.message);
         } else {
           this.callbacks.onAdCanceled?.(placementId);
           this.showToast(res.message, 'warning');
@@ -1291,11 +1480,16 @@ export class GameUI {
     this.activeModal = modal;
     this.modalCardEl.innerHTML = this.buildModalHtml(modal);
     this.modalBackdropEl.classList.add('open');
+    this.modalBackdropEl.setAttribute('aria-hidden', 'false');
+    this.modalBackdropEl.setAttribute('role', 'dialog');
+    this.modalBackdropEl.setAttribute('aria-modal', 'true');
   }
 
   private closeModal(): void {
     this.activeModal = 'none';
     this.modalBackdropEl.classList.remove('open');
+    this.modalBackdropEl.setAttribute('aria-hidden', 'true');
+    this.modalBackdropEl.removeAttribute('role');
     this.renderDeck(true);
   }
 
@@ -1311,7 +1505,7 @@ export class GameUI {
       const hasNoAds = state.entitlements.noAds;
       return `
         <div class="modal-header">
-          <div class="modal-title">🚂 Welcome Back!</div>
+          <div class="modal-title">Welcome Back</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1329,7 +1523,7 @@ export class GameUI {
           </div>
           <div class="modal-actions">
             <button type="button" class="buy-btn buy-cyan" data-modal-action="offline_double">
-              <span>${hasNoAds ? '⚡ CLAIM 2× INSTANT' : '▶ WATCH AD · 2× PAYOUT'}</span>
+              <span>${hasNoAds ? 'CLAIM 2× INSTANT' : `${ICONS.video} WATCH · 2×`}</span>
             </button>
             <button type="button" class="buy-btn buy-emerald" data-modal-action="offline_collect">
               <span>Collect ${formatMoney(pending.earned)}</span>
@@ -1344,7 +1538,7 @@ export class GameUI {
       const curDay = state.dailyStreak.currentDay;
       return `
         <div class="modal-header">
-          <div class="modal-title">🎁 7-Day Login Streak</div>
+          <div class="modal-title">7-Day Login Streak</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1355,7 +1549,7 @@ export class GameUI {
               return `
                 <div class="streak-cell${claimed ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}">
                   <div class="streak-day">Day ${r.day}</div>
-                  <div style="font-size:15px">💎${r.gems}</div>
+                  <div class="streak-gems num">${r.gems} gems</div>
                   <div class="num" style="font-size:10px;color:var(--ink-muted)">${r.boostMinutes ? `2× ${r.boostMinutes}m` : `${r.cashSeconds}s`}</div>
                 </div>
               `;
@@ -1381,7 +1575,7 @@ export class GameUI {
       const nextMult = calcPrestigeMultiplier(state.prestigeShares + pending);
       return `
         <div class="modal-header">
-          <div class="modal-title">📈 Confirm IPO Launch</div>
+          <div class="modal-title">Confirm IPO Launch</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1429,7 +1623,9 @@ export class GameUI {
             <button type="button" class="toggle-pill${s.lowPowerMode ? ' is-on' : ''}" data-modal-action="toggle_lowpower">${s.lowPowerMode ? 'ON' : 'OFF'}</button>
           </div>
         </div>
-        <div class="prestige-stats" style="margin-top:10px">
+        ${
+          isDebugMode()
+            ? `<div class="prestige-stats" style="margin-top:10px">
           <div class="prestige-stat">
             <div class="stat-label">FPS / Frame</div>
             <div class="stat-value num">${Math.round(t.fps)} / ${t.frameMs.toFixed(1)}ms</div>
@@ -1446,7 +1642,9 @@ export class GameUI {
             <div class="stat-label">Est. Ad Rev</div>
             <div class="stat-value num">${revStats ? `$${revStats.estRevenueUsd.toFixed(4)}` : '$0.0000'}</div>
           </div>
-        </div>
+        </div>`
+            : ''
+        }
         <div class="modal-actions">
           <button type="button" class="buy-btn buy-cyan" data-modal-action="save_now">
             <span>💾 Save Local Snapshot</span>
@@ -1518,6 +1716,7 @@ export class GameUI {
       if (res.ok) {
         haptics.success();
         this.showToast(`IPO Complete! +${res.sharesEarned} permanent shares!`, 'success');
+        await this.callbacks.requestMidgame?.();
       }
       this.closeModal();
       return;
@@ -1558,5 +1757,221 @@ export class GameUI {
       this.showToast('Fresh rail empire started!', 'info');
       this.closeModal();
     }
+  }
+
+  private tickToward(current: number, target: number): number {
+    if (!Number.isFinite(current)) return target;
+    const delta = target - current;
+    if (Math.abs(delta) < 0.5) return target;
+    return current + delta * 0.38;
+  }
+
+  private syncCoach(): void {
+    const view = this.tutorial.view();
+    if (!view.active) {
+      this.coachEl.classList.add('hidden');
+      this.tapHintEl.classList.toggle('hidden', this.tapHintDismissed);
+      return;
+    }
+    this.coachEl.classList.remove('hidden');
+    this.tapHintEl.classList.add('hidden');
+    const title = this.coachEl.querySelector('#coach-title');
+    const body = this.coachEl.querySelector('#coach-body');
+    const portrait = this.coachEl.querySelector('#coach-portrait');
+    if (title) title.textContent = speakerName(view.speaker);
+    if (body) body.textContent = view.text;
+    if (portrait) portrait.innerHTML = portraitSvg(view.speaker);
+    this.coachEl.querySelector('#coach-later')?.classList.toggle('hidden', !view.optionalBoost);
+    this.positionMapGlow();
+  }
+
+  private handleCityTap(clientX: number, clientY: number): void {
+    const rect = this.canvasEl.getBoundingClientRect();
+    const pick = this.engine.pickCity(clientX - rect.left, clientY - rect.top);
+    if (pick.type === 'train') {
+      this.engine.followTrain(pick.index);
+      this.engine.selectBuilding(null);
+      this.buildingSheetEl.classList.add('hidden');
+      this.renderFollowCard();
+      this.tutorial.note('follow');
+      this.syncCoach();
+      return;
+    }
+    if (pick.type === 'building') {
+      this.engine.followTrain(null);
+      this.engine.selectBuilding(pick.building.id);
+      this.trainCardEl.classList.add('hidden');
+      this.openCitySheet('none');
+      this.openBuildingSheet(pick.building.id);
+      this.tutorial.noteStationOpened();
+      this.syncCoach();
+      return;
+    }
+    this.tutorial.note('rail_tap');
+    this.engine.handleCanvasTap(clientX, clientY);
+  }
+
+  private openBuildingSheet(buildingId: string): void {
+    const building = CITY_BUILDINGS.find((b) => b.id === buildingId);
+    if (!building) return;
+    const state = this.engine.getState();
+    if (building.kind === 'gate' && !state.unlockedRegions.includes(building.regionId)) {
+      const cost = REGION_MAP[building.regionId].unlockCost;
+      this.buildingSheetEl.innerHTML = `
+        <div class="card-title">${escapeHtml(building.name)}</div>
+        <p>Unlock this district to lay new track.</p>
+        <button type="button" class="buy-btn buy-emerald" data-action="unlock_region" data-id="${building.regionId}">
+          <span>${formatMoney(cost)}</span><span class="buy-qty">UNLOCK</span>
+        </button>`;
+      this.buildingSheetEl.classList.remove('hidden');
+      return;
+    }
+    if (building.kind === 'station' && building.trackId) {
+      const ts = state.tracks[building.trackId];
+      const quote = ts?.unlocked ? this.engine.getTrackQuote(building.trackId) : null;
+      this.buildingSheetEl.innerHTML = `
+        <div class="card-title">${escapeHtml(building.name)}</div>
+        <p>${ts?.unlocked ? `Level ${ts.level} · ${ts.trainCount} trains` : 'This line is still locked.'}</p>
+        <button type="button" class="buy-btn ${quote?.affordable || (!ts?.unlocked && state.cash >= (building.trackId ? 0 : 0)) ? 'buy-emerald' : 'buy-disabled'}"
+          data-action="${ts?.unlocked ? 'upgrade_track' : 'unlock_track'}" data-id="${building.trackId}">
+          <span>${ts?.unlocked && quote ? formatMoney(quote.totalCost) : 'BUILD'}</span>
+          <span class="buy-qty">${ts?.unlocked ? 'UPGRADE' : 'BUILD'}</span>
+        </button>`;
+      this.buildingSheetEl.classList.remove('hidden');
+      return;
+    }
+    if (building.kind === 'factory' && building.factoryId) {
+      const fs = state.factories[building.factoryId];
+      const quote = fs?.unlocked ? this.engine.getFactoryQuote(building.factoryId) : null;
+      this.buildingSheetEl.innerHTML = `
+        <div class="card-title">${escapeHtml(building.name)}</div>
+        <p>${fs?.unlocked ? `Level ${fs.level} cargo bonus` : 'Open this works to raise cargo value.'}</p>
+        <button type="button" class="buy-btn buy-brass" data-action="${fs?.unlocked ? 'upgrade_factory' : 'unlock_factory'}" data-id="${building.factoryId}">
+          <span>${fs?.unlocked && quote ? formatMoney(quote.totalCost) : 'OPEN'}</span>
+        </button>`;
+      this.buildingSheetEl.classList.remove('hidden');
+      return;
+    }
+    this.buildingSheetEl.innerHTML = `<div class="card-title">${escapeHtml(building.name)}</div><p>Yard crews keep the district moving.</p>`;
+    this.buildingSheetEl.classList.remove('hidden');
+  }
+
+  private openCitySheet(sheet: CitySheet): void {
+    this.citySheet = sheet;
+    this.buildingSheetEl.classList.add('hidden');
+    this.trainCardEl.classList.add('hidden');
+    this.coachEl.classList.toggle('hidden', !this.tutorial.active);
+    this.citySheetEl.classList.toggle('hidden', sheet === 'none');
+    if (sheet === 'upgrades') this.activeTab = 'tracks';
+    if (sheet === 'shop') this.activeTab = 'shop';
+    if (sheet === 'crew') this.activeTab = 'managers';
+    if (sheet === 'goals') {
+      this.activeTab = 'contracts';
+      this.tutorial.noteGoalsOpened();
+    }
+    if (sheet === 'ipo') this.activeTab = 'prestige';
+    this.lastDeckSignature = '';
+    if (sheet !== 'none') this.renderDeck(true);
+  }
+
+  private renderFollowCard(): void {
+    const info = this.engine.getFollowedTrainInfo();
+    if (!info) {
+      this.trainCardEl.classList.add('hidden');
+      return;
+    }
+    this.citySheetEl.classList.add('hidden');
+    this.buildingSheetEl.classList.add('hidden');
+    this.trainCardEl.classList.remove('hidden');
+    this.trainCardEl.innerHTML = `
+      <div class="card-title">${escapeHtml(info.locoName)}</div>
+      <p>Route: ${escapeHtml(info.origin)} → ${escapeHtml(info.destination)}</p>
+      <p>Cargo: ${escapeHtml(info.cargo)} · Next payout ${formatMoney(info.earnings)}</p>
+      <button type="button" class="buy-btn buy-cyan" data-close-train><span>Stop following</span></button>`;
+  }
+
+  private renderBoostChip(boostSec: number): void {
+    const timer = this.root.querySelector('#boost-timer');
+    this.boostChipEl.classList.toggle('is-active', boostSec > 0);
+    if (timer) timer.textContent = boostSec > 0 ? formatDuration(boostSec) : 'Watch ad';
+  }
+
+  private renderGoalBanner(): void {
+    const state = this.engine.getState();
+    const title = this.root.querySelector('#goal-title');
+    const fill = this.root.querySelector('#goal-fill') as HTMLElement | null;
+    const nextRegion = REGIONS.find((r) => !state.unlockedRegions.includes(r.id));
+    if (nextRegion) {
+      const pct = Math.min(1, state.cash / Math.max(1, nextRegion.unlockCost));
+      if (title) title.textContent = `Save ${formatMoney(nextRegion.unlockCost)} to unlock ${nextRegion.name}`;
+      if (fill) fill.style.transform = `scaleX(${pct.toFixed(3)})`;
+    } else {
+      if (title) title.textContent = 'All districts open — push for IPO';
+      if (fill) fill.style.transform = 'scaleX(1)';
+    }
+    this.districtChipEl.textContent = REGION_MAP[state.activeRegionId].name;
+  }
+
+  private positionMapGlow(): void {
+    if (!this.tutorial.active) {
+      this.mapGlowEl.classList.add('hidden');
+      return;
+    }
+    const projected = this.engine.projectBuilding('oak_t0');
+    if (!projected) return;
+    const p = projected;
+    this.mapGlowEl.classList.remove('hidden');
+    this.mapGlowEl.style.left = `${p.x}px`;
+    this.mapGlowEl.style.top = `${p.y}px`;
+  }
+
+  private computeDeckSignature(): string {
+    const s = this.engine.getState();
+    return `${this.activeTab}|${this.engine.getBulkMode()}|${s.revision}|${Math.floor(s.cash)}|${s.activeRegionId}`;
+  }
+
+  private refreshDeckAffordability(): void {
+    this.cardsScrollEl.querySelectorAll<HTMLButtonElement>('[data-action="upgrade_track"]').forEach((btn) => {
+      const quote = this.engine.getTrackQuote(btn.dataset.id ?? '');
+      btn.classList.toggle('buy-emerald', quote.affordable);
+      btn.classList.toggle('buy-disabled', !quote.affordable);
+    });
+  }
+
+  private cycleDistrict(): void {
+    const state = this.engine.getState();
+    const unlocked = REGIONS.filter((r) => state.unlockedRegions.includes(r.id));
+    const idx = unlocked.findIndex((r) => r.id === state.activeRegionId);
+    const next = unlocked[(idx + 1) % unlocked.length];
+    if (next) this.engine.setActiveRegion(next.id);
+  }
+
+  private async watchBoostAd(): Promise<void> {
+    if (this.engine.getState().activeBoostSec > 0) {
+      this.showToast('x2 Income is already running', 'info');
+      return;
+    }
+    this.callbacks.onAdOffered?.('boost_2x_4h');
+    this.callbacks.onAdTapped?.('boost_2x_4h');
+    const res = await this.billing.showRewardedAd('boost_2x_4h', this.engine.getState().playerId, {
+      hasNoAdsPass: this.engine.getState().entitlements.noAds,
+    });
+    if (res.status === 'rewarded' || res.status === 'bypassed_no_ads') {
+      this.callbacks.onAdCompleted?.('boost_2x_4h', res.status === 'bypassed_no_ads');
+      this.engine.activateBoostMinutes(240);
+      this.showRewardResult('x2 Income activated', 'All deliveries pay double for 4 hours.');
+      this.tutorial.note('took_boost');
+      this.syncCoach();
+    } else {
+      this.callbacks.onAdCanceled?.('boost_2x_4h');
+      this.showToast(res.message, 'warning');
+    }
+  }
+
+  private showRewardResult(title: string, body: string): void {
+    this.rewardTitle = title;
+    this.rewardBody = body;
+    this.rewardCardEl.innerHTML = `<div class="card-title">${escapeHtml(this.rewardTitle)}</div><p>${escapeHtml(this.rewardBody)}</p><button type="button" class="buy-btn buy-brass"><span>Collect</span></button>`;
+    this.rewardCardEl.classList.remove('hidden');
   }
 }

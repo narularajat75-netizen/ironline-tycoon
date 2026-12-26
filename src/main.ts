@@ -4,6 +4,10 @@ import { BillingService } from './monetization/BillingService.ts';
 import { adRevenueManager } from './monetization/AdRevenueManager.ts';
 import { installNativeAdMobBridge } from './monetization/nativeAdMobBridge.ts';
 import { GameUI } from './ui/GameUI.ts';
+import { AdDirector } from './monetization/ads/AdDirector.ts';
+import { CrazyGamesAdProvider } from './monetization/ads/CrazyGamesAdProvider.ts';
+import { detectAdPortal, portalAllowsServiceWorker } from './monetization/ads/portalDetect.ts';
+import { audioEngine } from './audio/AudioEngine.ts';
 
 async function boot(): Promise<void> {
   const root = document.getElementById('app');
@@ -13,10 +17,40 @@ async function boot(): Promise<void> {
 
   await installNativeAdMobBridge();
 
-  const engine = new GameEngine();
   const billing = new BillingService();
+  const engine = new GameEngine();
 
-  const ui = new GameUI(root, engine, billing, {
+  if (billing.adProvider.portal === 'crazygames') {
+    billing.adProvider.notifyLoadingStart?.();
+  }
+
+  await billing.initialize();
+
+  if (!billing.adProvider.isSandbox) {
+    const source =
+      billing.adPortal === 'crazygames'
+        ? 'crazygames'
+        : billing.adPortal === 'gamedistribution'
+          ? 'gamedistribution'
+          : 'admob';
+    adRevenueManager.setLiveAds(source, false);
+  }
+
+  if (billing.adProvider instanceof CrazyGamesAdProvider) {
+    billing.adProvider.onMuteChange((muted) => audioEngine.setPortalMuted(muted));
+  }
+
+  let ui: GameUI | null = null;
+  const director = new AdDirector({
+    engine,
+    provider: billing.adProvider,
+    onPauseUi: (paused, reason) => {
+      ui?.setPauseOverlay(paused, reason);
+    },
+  });
+
+  ui = new GameUI(root, engine, billing, {
+    portal: billing.adPortal,
     onAdOffered: (placementId) => {
       adRevenueManager.recordOfferShown(placementId);
     },
@@ -25,7 +59,9 @@ async function boot(): Promise<void> {
     },
     onAdCompleted: (placementId, instantClaim) => {
       if (!instantClaim) {
-        adRevenueManager.recordAdCompleted(placementId);
+        adRevenueManager.recordAdCompleted(placementId, {
+          skipSandboxIlrd: !billing.adProvider.isSandbox,
+        });
       }
     },
     onAdCanceled: (placementId) => {
@@ -39,20 +75,34 @@ async function boot(): Promise<void> {
         arpdauUsd: snap.todayUtc.estimatedArpdauUsd,
       };
     },
+    requestMidgame: () => director.runMidgameBreak(),
+    onPortalPlay: async () => {
+      await director.runPrerollIfRequired();
+      engine.start();
+      director.gameplayStart();
+    },
+    onGameplayBreak: () => {
+      director.acknowledgeResumeGate();
+    },
   });
 
-  engine.start();
+  director.loadingStop();
 
-  // Expose lightweight debug handle for QA browser profiling
+  if (billing.adPortal !== 'gamedistribution') {
+    engine.start();
+    director.gameplayStart();
+  }
+
   (window as unknown as Record<string, unknown>).__IRONLINE__ = {
     engine,
     billing,
     adRevenueManager,
     ui,
+    director,
   };
 
   window.addEventListener('beforeunload', () => {
-    ui.destroy();
+    ui?.destroy();
     engine.destroy();
   });
 }
@@ -70,6 +120,7 @@ if (
   (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
 ) {
   window.addEventListener('load', () => {
+    if (!portalAllowsServiceWorker(detectAdPortal())) return;
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
