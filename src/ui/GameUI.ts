@@ -257,7 +257,7 @@ export class GameUI {
         <button type="button" class="district-chip" id="district-chip">Oakridge Valley</button>
         <div class="offer-rail" id="offer-rail">
           <button type="button" class="offer-bubble" id="offer-surge">3× Surge</button>
-          <button type="button" class="offer-bubble" data-sheet="goals">Contracts</button>
+          <button type="button" class="offer-bubble" data-sheet="goals">Goals</button>
         </div>
         <div class="objective-row" id="objective-row"></div>
 
@@ -507,6 +507,7 @@ export class GameUI {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sheet-tab]');
       if (!btn) return;
       this.activeTab = btn.dataset.sheetTab as TabId;
+      this.syncSheetTabHighlight();
       this.lastDeckSignature = '';
       this.renderDeck(true);
     });
@@ -1862,6 +1863,11 @@ export class GameUI {
     this.trainCardEl.classList.add('hidden');
     this.coachEl.classList.toggle('hidden', !this.tutorial.active);
     this.citySheetEl.classList.toggle('hidden', sheet === 'none');
+    const sheetTabs = this.root.querySelector('#sheet-tabs');
+    if (sheetTabs) {
+      const showSubTabs = sheet === 'upgrades' || sheet === 'crew';
+      sheetTabs.classList.toggle('hidden', !showSubTabs);
+    }
     if (sheet === 'upgrades') this.activeTab = 'tracks';
     if (sheet === 'shop') this.activeTab = 'shop';
     if (sheet === 'crew') this.activeTab = 'managers';
@@ -1870,8 +1876,15 @@ export class GameUI {
       this.tutorial.noteGoalsOpened();
     }
     if (sheet === 'ipo') this.activeTab = 'prestige';
+    this.syncSheetTabHighlight();
     this.lastDeckSignature = '';
     if (sheet !== 'none') this.renderDeck(true);
+  }
+
+  private syncSheetTabHighlight(): void {
+    this.root.querySelectorAll<HTMLButtonElement>('#sheet-tabs [data-sheet-tab]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.sheetTab === this.activeTab);
+    });
   }
 
   private renderFollowCard(): void {

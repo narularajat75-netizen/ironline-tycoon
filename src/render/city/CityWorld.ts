@@ -277,7 +277,7 @@ export class CityWorld {
   private buildStaticCity(): void {
     this.built = true;
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(70, 70),
+      new THREE.PlaneGeometry(180, 180),
       new THREE.MeshLambertMaterial({ map: this.makeGroundTexture() }),
     );
     ground.rotation.x = -Math.PI / 2;
@@ -422,7 +422,7 @@ export class CityWorld {
       if (!tree) continue;
       const x = 2 + ((i * 7) % 42) + (i % 3) * 0.3;
       const z = 2 + ((i * 11) % 42);
-      if (x > 18 && x < 23 && z > 18 && z < 40) continue;
+      if (x > 17 && x < 24 && z > 18 && z < 46) continue;
       if (x > 8 && x < 16 && z > 29 && z < 37) continue;
       tree.position.set(x, 0, z);
       tree.scale.setScalar(0.85 + (i % 4) * 0.08);

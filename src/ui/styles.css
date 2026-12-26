@@ -2804,3 +2804,59 @@ button:focus-visible,
     height: min(94dvh, 880px);
   }
 }
+
+/* ==========================================================================
+   Live QA Polish Patch — Contrast, Scrollbars, Active Subtabs & Bottom Layer
+   ========================================================================== */
+
+/* High-contrast Gems pill on cream surface */
+.gem-value {
+  color: #0369a1 !important;
+  font-weight: 900 !important;
+}
+
+/* Crisp readable secondary & income text on light cream cards */
+.city-sheet .card-stats {
+  color: #475569 !important;
+}
+
+.city-sheet .card-income {
+  color: #15803d !important;
+  font-weight: 800 !important;
+}
+
+.city-sheet .card-title {
+  color: #0f172a !important;
+}
+
+.city-sheet .card-level {
+  color: #1e293b !important;
+}
+
+/* Active subtab highlight inside Build sheet */
+.sheet-tabs button.is-active {
+  background: #0f172a !important;
+  color: #fde047 !important;
+  border-color: #0f172a !important;
+}
+
+/* Hide idle event banner peeking behind bottom navigation bar */
+.event-banner.event-idle {
+  display: none !important;
+}
+
+/* Clean mobile-style slim scrollbar inside cream sheets (no chunky gray bar) */
+.city-sheet .cards-scroll {
+  scrollbar-width: none;
+}
+
+.city-sheet .cards-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure offer bubbles cleanly fit short labels without clipping */
+.offer-bubble {
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  padding: 0 6px !important;
+}
