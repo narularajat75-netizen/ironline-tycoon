@@ -1,0 +1,1734 @@
+{
+  "overlayName": "live",
+  "generatedAt": "2026-12-26T01:55:05.862Z",
+  "starting": {
+    "starterCash": 25,
+    "startCps": 3.3600000000000003,
+    "firstUpgradeCost": 18,
+    "firstUpgradeAffordableImmediately": true,
+    "oakTrip": 12,
+    "oakSpeed": 0.28,
+    "milestoneLv25": 1.5
+  },
+  "results": [
+    {
+      "profileId": "active",
+      "overlayName": "live",
+      "reached": {
+        "first_upgrade": 0,
+        "clara": 37.2,
+        "oak_t1": 28.79999999999999,
+        "oak_sawmill": 15.599999999999996,
+        "redrock": 39.60000000000001,
+        "alpine": 76.8000000000001,
+        "neotokyo": 209.99999999999943,
+        "first_ipo": 211.19999999999942
+      },
+      "milestones": [
+        {
+          "id": "first_upgrade",
+          "label": "First track upgrade",
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 612,
+          "cps": 7.55843082960531
+        },
+        {
+          "id": "oak_sawmill",
+          "label": "Unlock Oakridge Sawmill",
+          "wallSec": 15.599999999999996,
+          "playSec": 15.599999999999996,
+          "cash": 3396.221797668676,
+          "cps": 383.0075527416771
+        },
+        {
+          "id": "oak_t1",
+          "label": "Unlock Millbrook Branch",
+          "wallSec": 28.79999999999999,
+          "playSec": 28.79999999999999,
+          "cash": 42886.22956024856,
+          "cps": 1155.2590907088659
+        },
+        {
+          "id": "clara",
+          "label": "Hire Clara Vance",
+          "wallSec": 37.2,
+          "playSec": 37.2,
+          "cash": 141447.286637212,
+          "cps": 1877.8803287587893
+        },
+        {
+          "id": "redrock",
+          "label": "Unlock Redrock Canyon",
+          "wallSec": 39.60000000000001,
+          "playSec": 39.60000000000001,
+          "cash": 3680.836112474033,
+          "cps": 3886.384233959556
+        },
+        {
+          "id": "alpine",
+          "label": "Unlock Alpine Express",
+          "wallSec": 76.8000000000001,
+          "playSec": 76.8000000000001,
+          "cash": 7241530.925009947,
+          "cps": 3256507.9329513297
+        },
+        {
+          "id": "neotokyo",
+          "label": "Unlock Neo-Tokyo Megacity",
+          "wallSec": 209.99999999999943,
+          "playSec": 209.99999999999943,
+          "cash": 3758515721.1542816,
+          "cps": 334320340.0603311
+        },
+        {
+          "id": "first_ipo",
+          "label": "First Rail Baron IPO",
+          "wallSec": 211.19999999999942,
+          "playSec": 211.19999999999942,
+          "cash": 100,
+          "cps": 296.50790400000005
+        }
+      ],
+      "deadZones": [],
+      "samples": [
+        {
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 630,
+          "cps": 3.3600000000000003,
+          "inSession": true
+        },
+        {
+          "wallSec": 6,
+          "playSec": 6,
+          "cash": 807.2598763634282,
+          "cps": 53.323873523869544,
+          "inSession": true
+        },
+        {
+          "wallSec": 11.999999999999998,
+          "playSec": 11.999999999999998,
+          "cash": 1742.6777238472978,
+          "cps": 158.73815301261902,
+          "inSession": true
+        },
+        {
+          "wallSec": 17.999999999999996,
+          "playSec": 17.999999999999996,
+          "cash": 5864.4951267139095,
+          "cps": 413.820221462684,
+          "inSession": true
+        },
+        {
+          "wallSec": 23.999999999999993,
+          "playSec": 23.999999999999993,
+          "cash": 34973.59788778187,
+          "cps": 639.9423720119194,
+          "inSession": true
+        },
+        {
+          "wallSec": 29.99999999999999,
+          "playSec": 29.99999999999999,
+          "cash": 46601.8604690992,
+          "cps": 1155.2590907088659,
+          "inSession": true
+        },
+        {
+          "wallSec": 36,
+          "playSec": 36,
+          "cash": 136130.6153142617,
+          "cps": 1489.526834709795,
+          "inSession": true
+        },
+        {
+          "wallSec": 42.000000000000014,
+          "playSec": 42.000000000000014,
+          "cash": 21409.889244975322,
+          "cps": 2515.6267097915206,
+          "inSession": true
+        },
+        {
+          "wallSec": 48.00000000000003,
+          "playSec": 48.00000000000003,
+          "cash": 602137.7988392506,
+          "cps": 5797.403749214327,
+          "inSession": true
+        },
+        {
+          "wallSec": 54.00000000000004,
+          "playSec": 54.00000000000004,
+          "cash": 1326370.800286536,
+          "cps": 7277.378006350508,
+          "inSession": true
+        },
+        {
+          "wallSec": 60.00000000000006,
+          "playSec": 60.00000000000006,
+          "cash": 1824052.7813747171,
+          "cps": 38632.666404618925,
+          "inSession": true
+        },
+        {
+          "wallSec": 66.00000000000007,
+          "playSec": 66.00000000000007,
+          "cash": 9350061.312066171,
+          "cps": 48546.65289211461,
+          "inSession": true
+        },
+        {
+          "wallSec": 72.00000000000009,
+          "playSec": 72.00000000000009,
+          "cash": 17281162.528068356,
+          "cps": 66358.16595254302,
+          "inSession": true
+        },
+        {
+          "wallSec": 78.0000000000001,
+          "playSec": 78.0000000000001,
+          "cash": 17714460.404551543,
+          "cps": 814126.9832378324,
+          "inSession": true
+        },
+        {
+          "wallSec": 84.00000000000011,
+          "playSec": 84.00000000000011,
+          "cash": 455588272.6172447,
+          "cps": 514240.1049593152,
+          "inSession": true
+        },
+        {
+          "wallSec": 90.00000000000013,
+          "playSec": 90.00000000000013,
+          "cash": 466497252.63480884,
+          "cps": 845964.9365459159,
+          "inSession": true
+        },
+        {
+          "wallSec": 96.00000000000014,
+          "playSec": 96.00000000000014,
+          "cash": 785702559.9448649,
+          "cps": 867277.5353860981,
+          "inSession": true
+        },
+        {
+          "wallSec": 102.00000000000016,
+          "playSec": 102.00000000000016,
+          "cash": 797081325.2263123,
+          "cps": 885620.3197357892,
+          "inSession": true
+        },
+        {
+          "wallSec": 108.00000000000017,
+          "playSec": 108.00000000000017,
+          "cash": 1213545968.3513677,
+          "cps": 904450.393421651,
+          "inSession": true
+        },
+        {
+          "wallSec": 114.00000000000018,
+          "playSec": 114.00000000000018,
+          "cash": 1226626420.2495747,
+          "cps": 582824.4995697254,
+          "inSession": true
+        },
+        {
+          "wallSec": 120.0000000000002,
+          "playSec": 120.0000000000002,
+          "cash": 1240731772.3724558,
+          "cps": 967031.4176055954,
+          "inSession": true
+        },
+        {
+          "wallSec": 126.00000000000021,
+          "playSec": 126.00000000000021,
+          "cash": 1257212038.9989474,
+          "cps": 1095090.888393268,
+          "inSession": true
+        },
+        {
+          "wallSec": 132.00000000000017,
+          "playSec": 132.00000000000017,
+          "cash": 1403615122.167242,
+          "cps": 1212732.326646395,
+          "inSession": true
+        },
+        {
+          "wallSec": 138.0000000000001,
+          "playSec": 138.0000000000001,
+          "cash": 2109614974.0169942,
+          "cps": 1496423.7954730787,
+          "inSession": true
+        },
+        {
+          "wallSec": 144.00000000000006,
+          "playSec": 144.00000000000006,
+          "cash": 2130764165.9299345,
+          "cps": 1760279.236312371,
+          "inSession": true
+        },
+        {
+          "wallSec": 150,
+          "playSec": 150,
+          "cash": 2154137186.8695035,
+          "cps": 1234139.836581237,
+          "inSession": true
+        },
+        {
+          "wallSec": 155.99999999999994,
+          "playSec": 155.99999999999994,
+          "cash": 2266775866.9637113,
+          "cps": 832302.72588732,
+          "inSession": true
+        },
+        {
+          "wallSec": 161.9999999999999,
+          "playSec": 161.9999999999999,
+          "cash": 2284639923.5741205,
+          "cps": 1378174.979989431,
+          "inSession": true
+        },
+        {
+          "wallSec": 167.99999999999983,
+          "playSec": 167.99999999999983,
+          "cash": 2310449665.2792563,
+          "cps": 2388927.479902846,
+          "inSession": true
+        },
+        {
+          "wallSec": 173.99999999999977,
+          "playSec": 173.99999999999977,
+          "cash": 3531554950.856496,
+          "cps": 2578430.5278827604,
+          "inSession": true
+        },
+        {
+          "wallSec": 179.99999999999972,
+          "playSec": 179.99999999999972,
+          "cash": 3577152330.8189373,
+          "cps": 2945354.212672633,
+          "inSession": true
+        },
+        {
+          "wallSec": 185.99999999999966,
+          "playSec": 185.99999999999966,
+          "cash": 3755412024.034907,
+          "cps": 2022034.9775046946,
+          "inSession": true
+        },
+        {
+          "wallSec": 191.9999999999996,
+          "playSec": 191.9999999999996,
+          "cash": 3805929628.05474,
+          "cps": 3489556.0640138797,
+          "inSession": true
+        },
+        {
+          "wallSec": 197.99999999999955,
+          "playSec": 197.99999999999955,
+          "cash": 3864887296.265674,
+          "cps": 4020328.5068954146,
+          "inSession": true
+        },
+        {
+          "wallSec": 203.9999999999995,
+          "playSec": 203.9999999999995,
+          "cash": 3919410223.3583727,
+          "cps": 4256666.715178907,
+          "inSession": true
+        },
+        {
+          "wallSec": 209.99999999999943,
+          "playSec": 209.99999999999943,
+          "cash": 8758515721.154282,
+          "cps": 5862100.060331121,
+          "inSession": true
+        },
+        {
+          "wallSec": 215.99999999999937,
+          "playSec": 215.99999999999937,
+          "cash": 299543.0647558118,
+          "cps": 16612.5920091198,
+          "inSession": true
+        },
+        {
+          "wallSec": 221.99999999999932,
+          "playSec": 221.99999999999932,
+          "cash": 2243437.5426607095,
+          "cps": 32034.570520680376,
+          "inSession": true
+        },
+        {
+          "wallSec": 227.99999999999926,
+          "playSec": 227.99999999999926,
+          "cash": 4420269.375245047,
+          "cps": 169669.73246434567,
+          "inSession": true
+        },
+        {
+          "wallSec": 233.9999999999992,
+          "playSec": 233.9999999999992,
+          "cash": 6975363.166188053,
+          "cps": 213002.3132173517,
+          "inSession": true
+        },
+        {
+          "wallSec": 239.99999999999915,
+          "playSec": 239.99999999999915,
+          "cash": 10661.486428445214,
+          "cps": 3289.738690371012,
+          "inSession": true
+        },
+        {
+          "wallSec": 245.9999999999991,
+          "playSec": 245.9999999999991,
+          "cash": 139789.81388301807,
+          "cps": 4319.522413184169,
+          "inSession": true
+        },
+        {
+          "wallSec": 251.99999999999903,
+          "playSec": 251.99999999999903,
+          "cash": 571296.8526445773,
+          "cps": 48732.68852645981,
+          "inSession": true
+        },
+        {
+          "wallSec": 257.999999999999,
+          "playSec": 257.999999999999,
+          "cash": 1452066.91028961,
+          "cps": 59602.77550887988,
+          "inSession": true
+        },
+        {
+          "wallSec": 263.9999999999989,
+          "playSec": 263.9999999999989,
+          "cash": 2355359.3598769256,
+          "cps": 74859.46349696029,
+          "inSession": true
+        },
+        {
+          "wallSec": 269.99999999999886,
+          "playSec": 269.99999999999886,
+          "cash": 3756767.1856958386,
+          "cps": 105991.19603175469,
+          "inSession": true
+        },
+        {
+          "wallSec": 275.9999999999988,
+          "playSec": 275.9999999999988,
+          "cash": 5396955.719673229,
+          "cps": 152616.31563891284,
+          "inSession": true
+        },
+        {
+          "wallSec": 281.99999999999875,
+          "playSec": 281.99999999999875,
+          "cash": 8472133.22408706,
+          "cps": 246524.76819535292,
+          "inSession": true
+        },
+        {
+          "wallSec": 287.9999999999987,
+          "playSec": 287.9999999999987,
+          "cash": 13126.834863360133,
+          "cps": 1876.2753790059496,
+          "inSession": true
+        },
+        {
+          "wallSec": 293.99999999999864,
+          "playSec": 293.99999999999864,
+          "cash": 107885.92314755364,
+          "cps": 9429.558108512085,
+          "inSession": true
+        },
+        {
+          "wallSec": 299.9999999999986,
+          "playSec": 299.9999999999986,
+          "cash": 664407.9885884982,
+          "cps": 53702.80522954061,
+          "inSession": true
+        },
+        {
+          "wallSec": 305.9999999999985,
+          "playSec": 305.9999999999985,
+          "cash": 1454310.4299614115,
+          "cps": 67418.16335778564,
+          "inSession": true
+        },
+        {
+          "wallSec": 311.99999999999847,
+          "playSec": 311.99999999999847,
+          "cash": 2688648.1223985604,
+          "cps": 82936.37648379809,
+          "inSession": true
+        },
+        {
+          "wallSec": 317.9999999999984,
+          "playSec": 317.9999999999984,
+          "cash": 5183484.398937607,
+          "cps": 234220.4906493029,
+          "inSession": true
+        },
+        {
+          "wallSec": 323.99999999999835,
+          "playSec": 323.99999999999835,
+          "cash": 100,
+          "cps": 1194.0835737600003,
+          "inSession": true
+        },
+        {
+          "wallSec": 329.9999999999983,
+          "playSec": 329.9999999999983,
+          "cash": 152086.86401698593,
+          "cps": 18950.345673841788,
+          "inSession": true
+        }
+      ],
+      "firstUpgradeSec": 0,
+      "firstTenMinMedianGapSec": 1.1999999999999886,
+      "firstTenMinChoiceShare": 0.9852941176470589,
+      "firstTenMinPurchases": 1,
+      "adsWatched": 0,
+      "ipoCount": 4,
+      "endWallSec": 331.1999999999983,
+      "endPlaySec": 331.1999999999983,
+      "endCash": 393480.78698559606,
+      "endCps": 27361.634208435848,
+      "notes": [
+        "Redrock unlock at 39.6s sits outside the 20–40 minute target.",
+        "Neo-Tokyo unlock at 3.5m sits outside the 3–7 day target."
+      ]
+    },
+    {
+      "profileId": "casual",
+      "overlayName": "live",
+      "reached": {
+        "first_upgrade": 0,
+        "clara": 105,
+        "oak_t1": 98,
+        "oak_sawmill": 45.5,
+        "redrock": 73.5,
+        "alpine": 248.5,
+        "neotokyo": 444.5,
+        "first_ipo": 448
+      },
+      "milestones": [
+        {
+          "id": "first_upgrade",
+          "label": "First track upgrade",
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 612,
+          "cps": 7.55843082960531
+        },
+        {
+          "id": "oak_sawmill",
+          "label": "Unlock Oakridge Sawmill",
+          "wallSec": 45.5,
+          "playSec": 45.5,
+          "cash": 7816.252058006002,
+          "cps": 239.37972046354818
+        },
+        {
+          "id": "redrock",
+          "label": "Unlock Redrock Canyon",
+          "wallSec": 73.5,
+          "playSec": 73.5,
+          "cash": 122589.6760727691,
+          "cps": 8677.675819575545
+        },
+        {
+          "id": "oak_t1",
+          "label": "Unlock Millbrook Branch",
+          "wallSec": 98,
+          "playSec": 98,
+          "cash": 358158.46063701535,
+          "cps": 1797.2638511888258
+        },
+        {
+          "id": "clara",
+          "label": "Hire Clara Vance",
+          "wallSec": 105,
+          "playSec": 105,
+          "cash": 372696.3399173636,
+          "cps": 1841.518513240471
+        },
+        {
+          "id": "alpine",
+          "label": "Unlock Alpine Express",
+          "wallSec": 248.5,
+          "playSec": 248.5,
+          "cash": 5095399.653007064,
+          "cps": 416124.0728562638
+        },
+        {
+          "id": "neotokyo",
+          "label": "Unlock Neo-Tokyo Megacity",
+          "wallSec": 444.5,
+          "playSec": 444.5,
+          "cash": 150482108.52510262,
+          "cps": 164442366.3790986
+        },
+        {
+          "id": "first_ipo",
+          "label": "First Rail Baron IPO",
+          "wallSec": 448,
+          "playSec": 448,
+          "cash": 100,
+          "cps": 111.82752000000004
+        }
+      ],
+      "deadZones": [],
+      "samples": [
+        {
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 630,
+          "cps": 3.3600000000000003,
+          "inSession": true
+        },
+        {
+          "wallSec": 7,
+          "playSec": 7,
+          "cash": 672.7861353815766,
+          "cps": 12.073322136559419,
+          "inSession": true
+        },
+        {
+          "wallSec": 14,
+          "playSec": 14,
+          "cash": 872.032748726456,
+          "cps": 43.33388049440144,
+          "inSession": true
+        },
+        {
+          "wallSec": 21,
+          "playSec": 21,
+          "cash": 1292.4737425092835,
+          "cps": 63.51641041408116,
+          "inSession": true
+        },
+        {
+          "wallSec": 28,
+          "playSec": 28,
+          "cash": 4723.211461931625,
+          "cps": 84.39986563871302,
+          "inSession": true
+        },
+        {
+          "wallSec": 35,
+          "playSec": 35,
+          "cash": 5862.343361221286,
+          "cps": 158.73815301261902,
+          "inSession": true
+        },
+        {
+          "wallSec": 42,
+          "playSec": 42,
+          "cash": 7239.45508268216,
+          "cps": 191.53997348431676,
+          "inSession": true
+        },
+        {
+          "wallSec": 49,
+          "playSec": 49,
+          "cash": 8804.75607962842,
+          "cps": 239.37972046354818,
+          "inSession": true
+        },
+        {
+          "wallSec": 56,
+          "playSec": 56,
+          "cash": 10815.318253021089,
+          "cps": 292.37298255515714,
+          "inSession": true
+        },
+        {
+          "wallSec": 63,
+          "playSec": 63,
+          "cash": 17439.41700036905,
+          "cps": 1345.499474564675,
+          "inSession": true
+        },
+        {
+          "wallSec": 70,
+          "playSec": 70,
+          "cash": 106219.06070425466,
+          "cps": 2559.7694880476774,
+          "inSession": true
+        },
+        {
+          "wallSec": 77,
+          "playSec": 77,
+          "cash": 163895.1914412835,
+          "cps": 8677.675819575545,
+          "inSession": true
+        },
+        {
+          "wallSec": 84,
+          "playSec": 84,
+          "cash": 331407.6954744075,
+          "cps": 1592.992816517818,
+          "inSession": true
+        },
+        {
+          "wallSec": 91,
+          "playSec": 91,
+          "cash": 344582.9038834031,
+          "cps": 1667.3083165913881,
+          "inSession": true
+        },
+        {
+          "wallSec": 98,
+          "playSec": 98,
+          "cash": 358338.46063701535,
+          "cps": 1777.271851188826,
+          "inSession": true
+        },
+        {
+          "wallSec": 105,
+          "playSec": 105,
+          "cash": 372946.3399173636,
+          "cps": 1822.2445146249775,
+          "inSession": true
+        },
+        {
+          "wallSec": 112,
+          "playSec": 112,
+          "cash": 387879.9375264288,
+          "cps": 1879.895089349581,
+          "inSession": true
+        },
+        {
+          "wallSec": 119,
+          "playSec": 119,
+          "cash": 404213.111698182,
+          "cps": 2145.6098353912384,
+          "inSession": true
+        },
+        {
+          "wallSec": 126,
+          "playSec": 126,
+          "cash": 422389.4631036579,
+          "cps": 2317.1613397085157,
+          "inSession": true
+        },
+        {
+          "wallSec": 133,
+          "playSec": 133,
+          "cash": 718873.6844176359,
+          "cps": 2582.1843492797066,
+          "inSession": true
+        },
+        {
+          "wallSec": 140,
+          "playSec": 140,
+          "cash": 1174921.0116768952,
+          "cps": 5177.868836350767,
+          "inSession": true
+        },
+        {
+          "wallSec": 147,
+          "playSec": 147,
+          "cash": 1227236.2493302987,
+          "cps": 5761.25459293447,
+          "inSession": true
+        },
+        {
+          "wallSec": 154,
+          "playSec": 154,
+          "cash": 1265373.7955124336,
+          "cps": 2595.8500310508807,
+          "inSession": true
+        },
+        {
+          "wallSec": 161,
+          "playSec": 161,
+          "cash": 1477322.3886292938,
+          "cps": 2835.7338674731077,
+          "inSession": true
+        },
+        {
+          "wallSec": 168,
+          "playSec": 168,
+          "cash": 1500906.179718632,
+          "cps": 3129.2179258180745,
+          "inSession": true
+        },
+        {
+          "wallSec": 175,
+          "playSec": 175,
+          "cash": 1536499.2319271073,
+          "cps": 5584.015104007786,
+          "inSession": true
+        },
+        {
+          "wallSec": 182,
+          "playSec": 182,
+          "cash": 1582348.5423359708,
+          "cps": 6597.7076802380525,
+          "inSession": true
+        },
+        {
+          "wallSec": 189,
+          "playSec": 189,
+          "cash": 2478907.0483251554,
+          "cps": 7229.210215871002,
+          "inSession": true
+        },
+        {
+          "wallSec": 196,
+          "playSec": 196,
+          "cash": 2539099.622354164,
+          "cps": 7614.206636752449,
+          "inSession": true
+        },
+        {
+          "wallSec": 203,
+          "playSec": 203,
+          "cash": 2602760.404382407,
+          "cps": 9619.168627778185,
+          "inSession": true
+        },
+        {
+          "wallSec": 210,
+          "playSec": 210,
+          "cash": 2689015.578473001,
+          "cps": 16206.501488135753,
+          "inSession": true
+        },
+        {
+          "wallSec": 217,
+          "playSec": 217,
+          "cash": 2850776.4993307777,
+          "cps": 17689.74591814028,
+          "inSession": true
+        },
+        {
+          "wallSec": 224,
+          "playSec": 224,
+          "cash": 2994216.928243255,
+          "cps": 14381.964523645202,
+          "inSession": true
+        },
+        {
+          "wallSec": 231,
+          "playSec": 231,
+          "cash": 12464609.85142689,
+          "cps": 64824.13676185941,
+          "inSession": true
+        },
+        {
+          "wallSec": 238,
+          "playSec": 238,
+          "cash": 13051383.526149152,
+          "cps": 74188.7053389609,
+          "inSession": true
+        },
+        {
+          "wallSec": 245,
+          "playSec": 245,
+          "cash": 13721830.133019375,
+          "cps": 86472.12498280228,
+          "inSession": true
+        },
+        {
+          "wallSec": 252,
+          "playSec": 252,
+          "cash": 6813992.133003987,
+          "cps": 416124.0728562638,
+          "inSession": true
+        },
+        {
+          "wallSec": 259,
+          "playSec": 259,
+          "cash": 108208732.17610455,
+          "cps": 425172.1499321333,
+          "inSession": true
+        },
+        {
+          "wallSec": 266,
+          "playSec": 266,
+          "cash": 111738094.06201741,
+          "cps": 429571.3749196185,
+          "inSession": true
+        },
+        {
+          "wallSec": 273,
+          "playSec": 273,
+          "cash": 256422176.26430273,
+          "cps": 438288.92753243103,
+          "inSession": true
+        },
+        {
+          "wallSec": 280,
+          "playSec": 280,
+          "cash": 260332442.83375514,
+          "cps": 705153.6953860979,
+          "inSession": true
+        },
+        {
+          "wallSec": 287,
+          "playSec": 287,
+          "cash": 267064461.18822935,
+          "cps": 710270.0445449817,
+          "inSession": true
+        },
+        {
+          "wallSec": 294,
+          "playSec": 294,
+          "cash": 433617939.74926394,
+          "cps": 447471.7079563653,
+          "inSession": true
+        },
+        {
+          "wallSec": 301,
+          "playSec": 301,
+          "cash": 437328660.31644666,
+          "cps": 452482.00507448794,
+          "inSession": true
+        },
+        {
+          "wallSec": 308,
+          "playSec": 308,
+          "cash": 441090544.8413339,
+          "cps": 458235.9110554596,
+          "inSession": true
+        },
+        {
+          "wallSec": 315,
+          "playSec": 315,
+          "cash": 444898406.83915186,
+          "cps": 463954.09588853177,
+          "inSession": true
+        },
+        {
+          "wallSec": 322,
+          "playSec": 322,
+          "cash": 448763730.93588746,
+          "cps": 1459897.2970569683,
+          "inSession": true
+        },
+        {
+          "wallSec": 329,
+          "playSec": 329,
+          "cash": 460967172.65285593,
+          "cps": 1479679.6662670635,
+          "inSession": true
+        },
+        {
+          "wallSec": 336,
+          "playSec": 336,
+          "cash": 1146480281.9882357,
+          "cps": 1496141.9514424098,
+          "inSession": true
+        },
+        {
+          "wallSec": 343,
+          "playSec": 343,
+          "cash": 1158994967.3988738,
+          "cps": 1526576.8799375675,
+          "inSession": true
+        },
+        {
+          "wallSec": 350,
+          "playSec": 350,
+          "cash": 1172775064.319487,
+          "cps": 804907.5776055952,
+          "inSession": true
+        },
+        {
+          "wallSec": 357,
+          "playSec": 357,
+          "cash": 1180634231.612377,
+          "cps": 830518.8949906821,
+          "inSession": true
+        },
+        {
+          "wallSec": 364,
+          "playSec": 364,
+          "cash": 1233278778.010937,
+          "cps": 567597.6983056193,
+          "inSession": true
+        },
+        {
+          "wallSec": 371,
+          "playSec": 371,
+          "cash": 1238090437.9607038,
+          "cps": 588730.9946876315,
+          "inSession": true
+        },
+        {
+          "wallSec": 378,
+          "playSec": 378,
+          "cash": 1243103826.7755544,
+          "cps": 619250.3573764404,
+          "inSession": true
+        },
+        {
+          "wallSec": 385,
+          "playSec": 385,
+          "cash": 1248362055.2166529,
+          "cps": 656630.3041539968,
+          "inSession": true
+        },
+        {
+          "wallSec": 392,
+          "playSec": 392,
+          "cash": 1253909285.777943,
+          "cps": 687228.2120837229,
+          "inSession": true
+        },
+        {
+          "wallSec": 399,
+          "playSec": 399,
+          "cash": 1648100057.47975,
+          "cps": 809343.1805956364,
+          "inSession": true
+        },
+        {
+          "wallSec": 406,
+          "playSec": 406,
+          "cash": 1780147022.827555,
+          "cps": 867619.570059302,
+          "inSession": true
+        },
+        {
+          "wallSec": 413,
+          "playSec": 413,
+          "cash": 1787578928.3174922,
+          "cps": 945538.9993182607,
+          "inSession": true
+        },
+        {
+          "wallSec": 420,
+          "playSec": 420,
+          "cash": 1796337288.8306704,
+          "cps": 1598155.396312371,
+          "inSession": true
+        },
+        {
+          "wallSec": 427,
+          "playSec": 427,
+          "cash": 1835611976.3778977,
+          "cps": 6651207.886033427,
+          "inSession": true
+        },
+        {
+          "wallSec": 434,
+          "playSec": 434,
+          "cash": 1887117198.8624156,
+          "cps": 4535801.28700738,
+          "inSession": true
+        },
+        {
+          "wallSec": 441,
+          "playSec": 441,
+          "cash": 1924673015.7427213,
+          "cps": 4548770.435095498,
+          "inSession": true
+        },
+        {
+          "wallSec": 448,
+          "playSec": 448,
+          "cash": 829629081.8519477,
+          "cps": 164442366.3790986,
+          "inSession": true
+        },
+        {
+          "wallSec": 455,
+          "playSec": 455,
+          "cash": 99641.00893204824,
+          "cps": 251.559694870924,
+          "inSession": true
+        },
+        {
+          "wallSec": 462,
+          "playSec": 462,
+          "cash": 103565.96945596256,
+          "cps": 558.9286994836959,
+          "inSession": true
+        },
+        {
+          "wallSec": 469,
+          "playSec": 469,
+          "cash": 116797.3662482889,
+          "cps": 1774.7251586214265,
+          "inSession": true
+        },
+        {
+          "wallSec": 476,
+          "playSec": 476,
+          "cash": 135612.7344773516,
+          "cps": 2458.9520369021748,
+          "inSession": true
+        },
+        {
+          "wallSec": 483,
+          "playSec": 483,
+          "cash": 166719.8422181859,
+          "cps": 4745.284454907866,
+          "inSession": true
+        },
+        {
+          "wallSec": 490,
+          "playSec": 490,
+          "cash": 140749.3690403444,
+          "cps": 15291.37320856599,
+          "inSession": true
+        },
+        {
+          "wallSec": 497,
+          "playSec": 497,
+          "cash": 340758.9684887658,
+          "cps": 26212.933436008054,
+          "inSession": true
+        },
+        {
+          "wallSec": 504,
+          "playSec": 504,
+          "cash": 606361.2699773506,
+          "cps": 17975.285856467814,
+          "inSession": true
+        },
+        {
+          "wallSec": 511,
+          "playSec": 511,
+          "cash": 764503.2441822055,
+          "cps": 19739.007605400744,
+          "inSession": true
+        },
+        {
+          "wallSec": 518,
+          "playSec": 518,
+          "cash": 936378.8521212289,
+          "cps": 21203.478378115382,
+          "inSession": true
+        },
+        {
+          "wallSec": 525,
+          "playSec": 525,
+          "cash": 1125019.873979899,
+          "cps": 23282.820746667152,
+          "inSession": true
+        },
+        {
+          "wallSec": 532,
+          "playSec": 532,
+          "cash": 1535825.6724305432,
+          "cps": 75274.65077906876,
+          "inSession": true
+        },
+        {
+          "wallSec": 539,
+          "playSec": 539,
+          "cash": 2193751.0581511,
+          "cps": 80937.97568601833,
+          "inSession": true
+        },
+        {
+          "wallSec": 546,
+          "playSec": 546,
+          "cash": 3035356.909498018,
+          "cps": 105490.33146651695,
+          "inSession": true
+        },
+        {
+          "wallSec": 553,
+          "playSec": 553,
+          "cash": 3951983.230116008,
+          "cps": 112853.95557374042,
+          "inSession": true
+        },
+        {
+          "wallSec": 560,
+          "playSec": 560,
+          "cash": 4696979.667590296,
+          "cps": 47066.46053083145,
+          "inSession": true
+        }
+      ],
+      "firstUpgradeSec": 0,
+      "firstTenMinMedianGapSec": 3.5,
+      "firstTenMinChoiceShare": 0.9937888198757764,
+      "firstTenMinPurchases": 1,
+      "adsWatched": 0,
+      "ipoCount": 1,
+      "endWallSec": 567,
+      "endPlaySec": 567,
+      "endCash": 5339631.174305494,
+      "endCps": 57713.3558767271,
+      "notes": [
+        "Redrock unlock at 73.5s sits outside the 20–40 minute target.",
+        "Neo-Tokyo unlock at 7.4m sits outside the 3–7 day target."
+      ]
+    },
+    {
+      "profileId": "adwatcher",
+      "overlayName": "live",
+      "reached": {
+        "first_upgrade": 0,
+        "clara": 96.00000000000004,
+        "oak_t1": 83.20000000000003,
+        "oak_sawmill": 41.6,
+        "redrock": 54.40000000000001,
+        "alpine": 156.79999999999995,
+        "neotokyo": 307.1999999999994,
+        "first_ipo": 310.3999999999994
+      },
+      "milestones": [
+        {
+          "id": "first_upgrade",
+          "label": "First track upgrade",
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 612,
+          "cps": 15.11686165921062
+        },
+        {
+          "id": "oak_sawmill",
+          "label": "Unlock Oakridge Sawmill",
+          "wallSec": 41.6,
+          "playSec": 41.6,
+          "cash": 46330.70843249006,
+          "cps": 478.75944092709636
+        },
+        {
+          "id": "redrock",
+          "label": "Unlock Redrock Canyon",
+          "wallSec": 54.40000000000001,
+          "playSec": 54.40000000000001,
+          "cash": 5348.1841346687,
+          "cps": 4197.760536111178
+        },
+        {
+          "id": "oak_t1",
+          "label": "Unlock Millbrook Branch",
+          "wallSec": 83.20000000000003,
+          "playSec": 83.20000000000003,
+          "cash": 10898301.96464786,
+          "cps": 3506.784633182777
+        },
+        {
+          "id": "clara",
+          "label": "Hire Clara Vance",
+          "wallSec": 96.00000000000004,
+          "playSec": 96.00000000000004,
+          "cash": 12648854.625861248,
+          "cps": 3810.920918865172
+        },
+        {
+          "id": "alpine",
+          "label": "Unlock Alpine Express",
+          "wallSec": 156.79999999999995,
+          "playSec": 156.79999999999995,
+          "cash": 84050.9637617208,
+          "cps": 887312.5151058722
+        },
+        {
+          "id": "neotokyo",
+          "label": "Unlock Neo-Tokyo Megacity",
+          "wallSec": 307.1999999999994,
+          "playSec": 307.1999999999994,
+          "cash": 1958524304.7260704,
+          "cps": 561506473.3950373
+        },
+        {
+          "id": "first_ipo",
+          "label": "First Rail Baron IPO",
+          "wallSec": 310.3999999999994,
+          "playSec": 310.3999999999994,
+          "cash": 100,
+          "cps": 441.10725119999995
+        }
+      ],
+      "deadZones": [],
+      "samples": [
+        {
+          "wallSec": 0,
+          "playSec": 0,
+          "cash": 630,
+          "cps": 20.160000000000004,
+          "inSession": true
+        },
+        {
+          "wallSec": 6.4,
+          "playSec": 6.4,
+          "cash": 1059.1696569503629,
+          "cps": 72.43993281935651,
+          "inSession": true
+        },
+        {
+          "wallSec": 12.8,
+          "playSec": 12.8,
+          "cash": 2441.739650156558,
+          "cps": 260.0032829664086,
+          "inSession": true
+        },
+        {
+          "wallSec": 19.2,
+          "playSec": 19.2,
+          "cash": 5161.313101765212,
+          "cps": 381.09846248448696,
+          "inSession": true
+        },
+        {
+          "wallSec": 25.599999999999998,
+          "playSec": 25.599999999999998,
+          "cash": 25997.93144831063,
+          "cps": 506.3991938322781,
+          "inSession": true
+        },
+        {
+          "wallSec": 31.999999999999996,
+          "playSec": 31.999999999999996,
+          "cash": 33067.00358155676,
+          "cps": 952.4289180757141,
+          "inSession": true
+        },
+        {
+          "wallSec": 38.4,
+          "playSec": 38.4,
+          "cash": 41657.74788214212,
+          "cps": 1149.2398409059006,
+          "inSession": true
+        },
+        {
+          "wallSec": 44.800000000000004,
+          "playSec": 44.800000000000004,
+          "cash": 126966.1590653902,
+          "cps": 1436.278322781289,
+          "inSession": true
+        },
+        {
+          "wallSec": 51.20000000000001,
+          "playSec": 51.20000000000001,
+          "cash": 141166.6429880014,
+          "cps": 2806.7806325295087,
+          "inSession": true
+        },
+        {
+          "wallSec": 57.600000000000016,
+          "playSec": 57.600000000000016,
+          "cash": 64990.04528133602,
+          "cps": 12593.281608333535,
+          "inSession": true
+        },
+        {
+          "wallSec": 64.00000000000001,
+          "playSec": 64.00000000000001,
+          "cash": 2993217.6699935934,
+          "cps": 32944.49648362513,
+          "inSession": true
+        },
+        {
+          "wallSec": 70.40000000000002,
+          "playSec": 70.40000000000002,
+          "cash": 6358241.893685072,
+          "cps": 34137.28432340829,
+          "inSession": true
+        },
+        {
+          "wallSec": 76.80000000000003,
+          "playSec": 76.80000000000003,
+          "cash": 10696080.00202328,
+          "cps": 39827.82759642763,
+          "inSession": true
+        },
+        {
+          "wallSec": 83.20000000000003,
+          "playSec": 83.20000000000003,
+          "cash": 10898481.96464786,
+          "cps": 10402.84989954833,
+          "inSession": true
+        },
+        {
+          "wallSec": 89.60000000000004,
+          "playSec": 89.60000000000004,
+          "cash": 10982213.07000135,
+          "cps": 10667.179023417957,
+          "inSession": true
+        },
+        {
+          "wallSec": 96.00000000000004,
+          "playSec": 96.00000000000004,
+          "cash": 12649104.625861248,
+          "cps": 11278.827899354383,
+          "inSession": true
+        },
+        {
+          "wallSec": 102.40000000000005,
+          "playSec": 102.40000000000005,
+          "cash": 12749292.07697634,
+          "cps": 18677.605146992755,
+          "inSession": true
+        },
+        {
+          "wallSec": 108.80000000000005,
+          "playSec": 108.80000000000005,
+          "cash": 12950053.22858053,
+          "cps": 21658.465403757335,
+          "inSession": true
+        },
+        {
+          "wallSec": 115.20000000000006,
+          "playSec": 115.20000000000006,
+          "cash": 13113742.785627143,
+          "cps": 14585.022663067884,
+          "inSession": true
+        },
+        {
+          "wallSec": 121.60000000000007,
+          "playSec": 121.60000000000007,
+          "cash": 13237833.823498713,
+          "cps": 16217.786452229993,
+          "inSession": true
+        },
+        {
+          "wallSec": 128.00000000000006,
+          "playSec": 128.00000000000006,
+          "cash": 14531579.836243758,
+          "cps": 20702.864059553725,
+          "inSession": true
+        },
+        {
+          "wallSec": 134.40000000000003,
+          "playSec": 134.40000000000003,
+          "cash": 17190973.36848477,
+          "cps": 22717.47066168661,
+          "inSession": true
+        },
+        {
+          "wallSec": 140.8,
+          "playSec": 140.8,
+          "cash": 17383195.914640408,
+          "cps": 25140.937311634458,
+          "inSession": true
+        },
+        {
+          "wallSec": 147.2,
+          "playSec": 147.2,
+          "cash": 22453868.11476198,
+          "cps": 28427.845014174978,
+          "inSession": true
+        },
+        {
+          "wallSec": 153.59999999999997,
+          "playSec": 153.59999999999997,
+          "cash": 22668943.65874535,
+          "cps": 32234.095984427888,
+          "inSession": true
+        },
+        {
+          "wallSec": 159.99999999999994,
+          "playSec": 159.99999999999994,
+          "cash": 12690987.108778093,
+          "cps": 2661937.5453176163,
+          "inSession": true
+        },
+        {
+          "wallSec": 166.39999999999992,
+          "playSec": 166.39999999999992,
+          "cash": 1127708419.4353204,
+          "cps": 1667109.0816704636,
+          "inSession": true
+        },
+        {
+          "wallSec": 172.7999999999999,
+          "playSec": 172.7999999999999,
+          "cash": 1140945498.607406,
+          "cps": 2567317.236008591,
+          "inSession": true
+        },
+        {
+          "wallSec": 179.19999999999987,
+          "playSec": 179.19999999999987,
+          "cash": 2088148280.082227,
+          "cps": 2571675.087086357,
+          "inSession": true
+        },
+        {
+          "wallSec": 185.59999999999985,
+          "playSec": 185.59999999999985,
+          "cash": 2488614032.789001,
+          "cps": 858875.2810462969,
+          "inSession": true
+        },
+        {
+          "wallSec": 191.99999999999983,
+          "playSec": 191.99999999999983,
+          "cash": 2495446243.700603,
+          "cps": 862076.1726201697,
+          "inSession": true
+        },
+        {
+          "wallSec": 198.3999999999998,
+          "playSec": 198.3999999999998,
+          "cash": 2502293712.4610066,
+          "cps": 863684.4857658164,
+          "inSession": true
+        },
+        {
+          "wallSec": 204.79999999999978,
+          "playSec": 204.79999999999978,
+          "cash": 2540083471.9110565,
+          "cps": 1385039.373188411,
+          "inSession": true
+        },
+        {
+          "wallSec": 211.19999999999976,
+          "playSec": 211.19999999999976,
+          "cash": 2553299655.8231654,
+          "cps": 1397476.2235585167,
+          "inSession": true
+        },
+        {
+          "wallSec": 217.59999999999974,
+          "playSec": 217.59999999999974,
+          "cash": 2563405645.6560345,
+          "cps": 877227.6258622713,
+          "inSession": true
+        },
+        {
+          "wallSec": 223.99999999999972,
+          "playSec": 223.99999999999972,
+          "cash": 2570389607.896317,
+          "cps": 882118.4099186305,
+          "inSession": true
+        },
+        {
+          "wallSec": 230.3999999999997,
+          "playSec": 230.3999999999997,
+          "cash": 2577415901.6425695,
+          "cps": 3554164.5828501103,
+          "inSession": true
+        },
+        {
+          "wallSec": 236.79999999999967,
+          "playSec": 236.79999999999967,
+          "cash": 4645287299.706391,
+          "cps": 3626549.1994570666,
+          "inSession": true
+        },
+        {
+          "wallSec": 243.19999999999965,
+          "playSec": 243.19999999999965,
+          "cash": 4674268053.049068,
+          "cps": 3661742.999356948,
+          "inSession": true
+        },
+        {
+          "wallSec": 249.59999999999962,
+          "playSec": 249.59999999999962,
+          "cash": 4703768445.751497,
+          "cps": 932870.8550648621,
+          "inSession": true
+        },
+        {
+          "wallSec": 255.9999999999996,
+          "playSec": 255.9999999999996,
+          "cash": 4711920506.769924,
+          "cps": 1500376.190772196,
+          "inSession": true
+        },
+        {
+          "wallSec": 262.3999999999996,
+          "playSec": 262.3999999999996,
+          "cash": 4726177068.475247,
+          "cps": 1510608.8890899636,
+          "inSession": true
+        },
+        {
+          "wallSec": 268.79999999999956,
+          "playSec": 268.79999999999956,
+          "cash": 4737141598.312568,
+          "cps": 951236.4159127306,
+          "inSession": true
+        },
+        {
+          "wallSec": 275.19999999999953,
+          "playSec": 275.19999999999953,
+          "cash": 4744742223.823987,
+          "cps": 961257.0101489759,
+          "inSession": true
+        },
+        {
+          "wallSec": 281.5999999999995,
+          "playSec": 281.5999999999995,
+          "cash": 4752430047.258067,
+          "cps": 972764.8221109192,
+          "inSession": true
+        },
+        {
+          "wallSec": 287.9999999999995,
+          "playSec": 287.9999999999995,
+          "cash": 4760197217.848362,
+          "cps": 984201.1917770635,
+          "inSession": true
+        },
+        {
+          "wallSec": 294.39999999999947,
+          "playSec": 294.39999999999947,
+          "cash": 4768090071.30525,
+          "cps": 998162.2239077215,
+          "inSession": true
+        },
+        {
+          "wallSec": 300.79999999999944,
+          "playSec": 300.79999999999944,
+          "cash": 4776095819.284107,
+          "cps": 3032775.1282588323,
+          "inSession": true
+        },
+        {
+          "wallSec": 307.1999999999994,
+          "playSec": 307.1999999999994,
+          "cash": 6958524304.72607,
+          "cps": 4903420.185111979,
+          "inSession": true
+        },
+        {
+          "wallSec": 313.5999999999994,
+          "playSec": 313.5999999999994,
+          "cash": 100,
+          "cps": 1323.3217535999997,
+          "inSession": true
+        },
+        {
+          "wallSec": 319.9999999999994,
+          "playSec": 319.9999999999994,
+          "cash": 1942092.8379807575,
+          "cps": 120363.53495905834,
+          "inSession": true
+        },
+        {
+          "wallSec": 326.39999999999935,
+          "playSec": 326.39999999999935,
+          "cash": 2910685.1248931,
+          "cps": 380174.1899019233,
+          "inSession": true
+        },
+        {
+          "wallSec": 332.79999999999933,
+          "playSec": 332.79999999999933,
+          "cash": 6118662.213758658,
+          "cps": 408049.47664492007,
+          "inSession": true
+        },
+        {
+          "wallSec": 339.1999999999993,
+          "playSec": 339.1999999999993,
+          "cash": 9449982.928275462,
+          "cps": 423737.15223074,
+          "inSession": true
+        },
+        {
+          "wallSec": 345.5999999999993,
+          "playSec": 345.5999999999993,
+          "cash": 23487.89285735546,
+          "cps": 5898.7415179235795,
+          "inSession": true
+        },
+        {
+          "wallSec": 351.99999999999926,
+          "playSec": 351.99999999999926,
+          "cash": 112837.48477262414,
+          "cps": 13106.137399694322,
+          "inSession": true
+        },
+        {
+          "wallSec": 358.39999999999924,
+          "playSec": 358.39999999999924,
+          "cash": 621198.1816093883,
+          "cps": 132105.46774670458,
+          "inSession": true
+        },
+        {
+          "wallSec": 364.7999999999992,
+          "playSec": 364.7999999999992,
+          "cash": 13651622.846571984,
+          "cps": 219498.20686227863,
+          "inSession": true
+        },
+        {
+          "wallSec": 371.1999999999992,
+          "playSec": 371.1999999999992,
+          "cash": 14821.096217214064,
+          "cps": 3112.1675678793945,
+          "inSession": true
+        },
+        {
+          "wallSec": 377.59999999999917,
+          "playSec": 377.59999999999917,
+          "cash": 71069.75577967841,
+          "cps": 4321.737063698487,
+          "inSession": true
+        },
+        {
+          "wallSec": 383.99999999999915,
+          "playSec": 383.99999999999915,
+          "cash": 169715.3586522272,
+          "cps": 13722.493589929047,
+          "inSession": true
+        },
+        {
+          "wallSec": 390.3999999999991,
+          "playSec": 390.3999999999991,
+          "cash": 1122178.8677251034,
+          "cps": 140234.9654953447,
+          "inSession": true
+        },
+        {
+          "wallSec": 396.7999999999991,
+          "playSec": 396.7999999999991,
+          "cash": 2266912.340215775,
+          "cps": 145609.16398314398,
+          "inSession": true
+        },
+        {
+          "wallSec": 403.1999999999991,
+          "playSec": 403.1999999999991,
+          "cash": 3557678.5361195556,
+          "cps": 164739.55726783467,
+          "inSession": true
+        },
+        {
+          "wallSec": 409.59999999999906,
+          "playSec": 409.59999999999906,
+          "cash": 4915080.050285382,
+          "cps": 173180.85647239047,
+          "inSession": true
+        },
+        {
+          "wallSec": 415.99999999999903,
+          "playSec": 415.99999999999903,
+          "cash": 32973518.132211365,
+          "cps": 185492.05177541866,
+          "inSession": true
+        },
+        {
+          "wallSec": 422.399999999999,
+          "playSec": 422.399999999999,
+          "cash": 9627.534524735558,
+          "cps": 3224.927262367778,
+          "inSession": true
+        }
+      ],
+      "firstUpgradeSec": 0,
+      "firstTenMinMedianGapSec": 3.1999999999999886,
+      "firstTenMinChoiceShare": 0.9692307692307692,
+      "firstTenMinPurchases": 1,
+      "adsWatched": 5,
+      "ipoCount": 4,
+      "endWallSec": 428.799999999999,
+      "endPlaySec": 428.799999999999,
+      "endCash": 67916.03450612977,
+      "endCps": 1492.7739133064822,
+      "notes": [
+        "Redrock unlock at 54.4s sits outside the 20–40 minute target.",
+        "Neo-Tokyo unlock at 5.1m sits outside the 3–7 day target."
+      ]
+    }
+  ]
+}
