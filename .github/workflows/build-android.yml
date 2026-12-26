@@ -2,17 +2,18 @@ name: Build Android APK & AAB (Capacitor Cloud Build)
 
 on:
   workflow_dispatch:
+  pull_request:
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -22,41 +23,46 @@ jobs:
           echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
           yes | "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
-      - name: Build web bundle
+      - name: Install dependencies, test, and build web bundle
         run: |
           npm ci
+          npm test
           npm run build
+          npx cap --version
+          npm ls @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor/status-bar @capacitor/haptics @capacitor/assets
 
-      - name: Add Capacitor Android project & sync
+      - name: Add Capacitor Android project and sync
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/splash-screen @capacitor/status-bar @capacitor/haptics
           if [ ! -d "android" ]; then npx cap add android; fi
           npx cap sync android
+          test -d node_modules/@capacitor/android/capacitor
+          grep -q "include ':capacitor-android'" android/capacitor.settings.gradle
 
-      - name: Lock portrait orientation & generate icons if resources exist
+      - name: Generate Android icons and splash screens
         run: |
-          npm install --no-save @capacitor/assets || true
           if [ -f "resources/icon.png" ] && [ -f "resources/splash.png" ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#0b1826' --splashBackgroundColor '#0b1826' || true
+            npx capacitor-assets generate --android --iconBackgroundColor '#0b1826' --splashBackgroundColor '#0b1826'
           fi
+          test -d node_modules/@capacitor/android/capacitor
 
       - name: Build debug APK (installable directly on your Android phone!)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Build unsigned release AAB (ready for Play Store signing)
+      - name: Build release AAB (ready for Play Store signing)
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
 
       - name: Upload testable APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironline-tycoon-android-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
       - name: Upload Play Store AAB artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironline-tycoon-android-release-aab
-          path: android/app/build/outputs/bundle/release/app-release-unsigned.aab
-          if-no-files-found: warn
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
