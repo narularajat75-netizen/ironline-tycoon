@@ -52,12 +52,20 @@ import {
 import {
   getDefaultCargoForRegion,
   getStationBounds,
-  getTrackLaneScale,
   getTrackLaneY,
   SpriteAtlas,
   type CargoWagonType,
 } from '../render/SpriteAtlas.ts';
 import { VfxPool } from '../render/VfxPool.ts';
+import {
+  CITY_BUILDINGS,
+  buildingCenter,
+  defaultCameraTarget,
+  trainWorldPosition,
+  type CityBuilding,
+} from '../render/iso/IsoCity.ts';
+import { clamp, screenToWorld, worldToScreen, type CameraState } from '../render/iso/IsoMath.ts';
+import { renderIsoCity, screenOfTrain } from '../render/iso/IsoRenderer.ts';
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { haptics } from '../audio/Haptics.ts';
 import { EdgeSyncClient, mergeSavesCRDT } from '../sync/EdgeSyncClient.ts';
@@ -74,7 +82,6 @@ const EVENT_MAX_INTERVAL_SEC = 80;
 const DEFAULT_AUTO_PERSIST_MS = 10_000;
 const OFFLINE_MODAL_MIN_SEC = 30;
 const CLOUD_COUNT = 5;
-const DAY_NIGHT_CYCLE_SEC = 240;
 
 const TOTAL_TRACKS = REGIONS.reduce((sum, r) => sum + r.tracks.length, 0);
 
@@ -305,6 +312,9 @@ export class GameEngine {
   private rafId: number | null = null;
   private running = false;
   private adPaused = false;
+  private readonly camera: CameraState = { x: 0, y: 0, zoom: 1 };
+  private followTrainIndex: number | null = null;
+  private selectedBuildingId: string | null = null;
   private lastRafMs = 0;
   private worldClockSec = 0;
   private persistAccumMs = 0;
@@ -482,6 +492,10 @@ export class GameEngine {
 
     this.coldStartMs = nowHiResMs() - startT0;
     this.telemetryOut.coldStartMs = this.coldStartMs;
+    const startCam = defaultCameraTarget();
+    this.camera.x = startCam.x;
+    this.camera.y = startCam.y;
+    this.camera.zoom = 0.92;
   }
 
   // -------------------------------------------------------------------------
@@ -542,6 +556,117 @@ export class GameEngine {
         this.cloudX[i] = (i / CLOUD_COUNT) * width;
       }
     }
+  }
+
+  public getCamera(): CameraState {
+    return this.camera;
+  }
+
+  public panCamera(dxScreen: number, dyScreen: number): void {
+    this.followTrainIndex = null;
+    this.camera.x -= dxScreen / this.camera.zoom;
+    this.camera.y -= dyScreen / this.camera.zoom;
+  }
+
+  public zoomCamera(factor: number, screenX?: number, screenY?: number): void {
+    const next = clamp(this.camera.zoom * factor, 0.55, 1.85);
+    if (screenX !== undefined && screenY !== undefined) {
+      const before = screenToWorld(screenX, screenY, this.camera, this.viewportWidth, this.viewportHeight);
+      this.camera.zoom = next;
+      const after = screenToWorld(screenX, screenY, this.camera, this.viewportWidth, this.viewportHeight);
+      const b = worldToScreen(before.x, before.y, { ...this.camera, zoom: 1 }, 0, 0);
+      const a = worldToScreen(after.x, after.y, { ...this.camera, zoom: 1 }, 0, 0);
+      this.camera.x += b.x - a.x;
+      this.camera.y += b.y - a.y;
+    } else {
+      this.camera.zoom = next;
+    }
+  }
+
+  public focusRegion(regionId: RegionId): void {
+    const building = CITY_BUILDINGS.find((b) => b.regionId === regionId && b.kind === 'station');
+    if (!building) return;
+    const c = buildingCenter(building);
+    const world = worldToScreen(c.x, c.y, { x: 0, y: 0, zoom: 1 }, 0, 0);
+    this.camera.x = world.x;
+    this.camera.y = world.y;
+    this.followTrainIndex = null;
+  }
+
+  public selectBuilding(buildingId: string | null): void {
+    this.selectedBuildingId = buildingId;
+  }
+
+  public followTrain(index: number | null): void {
+    this.followTrainIndex = index;
+    if (index !== null) this.selectedBuildingId = null;
+  }
+
+  public getFollowedTrainIndex(): number | null {
+    return this.followTrainIndex;
+  }
+
+  public pickCity(localX: number, localY: number):
+    | { type: 'train'; index: number; trackId: string }
+    | { type: 'building'; building: CityBuilding }
+    | { type: 'ground' } {
+    let bestTrain = -1;
+    let bestTrainDist = 28;
+    for (let i = 0; i < MAX_TRAINS; i++) {
+      const tr = this.trainPool[i];
+      if (!tr.active) continue;
+      const p = screenOfTrain(tr.trackId, tr.progress, this.camera, this.viewportWidth, this.viewportHeight);
+      const d = Math.hypot(p.x - localX, p.y - localY);
+      if (d < bestTrainDist) {
+        bestTrainDist = d;
+        bestTrain = i;
+      }
+    }
+    if (bestTrain >= 0) {
+      return { type: 'train', index: bestTrain, trackId: this.trainPool[bestTrain].trackId };
+    }
+
+    let bestBuilding: CityBuilding | null = null;
+    let bestBuildingDist = 46;
+    for (const building of CITY_BUILDINGS) {
+      const c = buildingCenter(building);
+      const p = worldToScreen(c.x, c.y, this.camera, this.viewportWidth, this.viewportHeight);
+      const d = Math.hypot(p.x - localX, p.y - localY + 12);
+      if (d < bestBuildingDist) {
+        bestBuildingDist = d;
+        bestBuilding = building;
+      }
+    }
+    if (bestBuilding) return { type: 'building', building: bestBuilding };
+    return { type: 'ground' };
+  }
+
+  public getFollowedTrainInfo(): {
+    index: number;
+    trackId: string;
+    name: string;
+    locoName: string;
+    destination: string;
+    cargo: string;
+    earnings: number;
+    progress: number;
+  } | null {
+    if (this.followTrainIndex === null) return null;
+    const tr = this.trainPool[this.followTrainIndex];
+    if (!tr || !tr.active) return null;
+    const def = TRACK_MAP[tr.trackId];
+    const region = REGION_MAP[tr.regionId];
+    if (!def || !region) return null;
+    return {
+      index: this.followTrainIndex,
+      trackId: tr.trackId,
+      name: def.name,
+      locoName: def.locoName,
+      destination: tr.direction === 1 ? def.name : `${region.name} Yard`,
+      cargo: region.cargoName,
+      earnings: this.trackTripIncome[tr.trackIdx] / Math.max(1, this.trackSlotsAllocated[tr.trackIdx]),
+      progress: tr.progress,
+    };
   }
 
   public setHudCashTarget(x: number, y: number): void {
@@ -750,9 +875,7 @@ export class GameEngine {
       return { ok: false, reason: 'region_locked' };
     }
     this.state.activeRegionId = regionId;
-    if (this.canvas) {
-      this.atlas.preloadRegion(regionId, this.viewportWidth, this.viewportHeight);
-    }
+    this.focusRegion(regionId);
     this.lastCommandMs = nowHiResMs() - t0;
     this.notifyListeners();
     return { ok: true };
@@ -912,6 +1035,18 @@ export class GameEngine {
 
     audioEngine.playUpgrade(ts.level);
     haptics.light();
+    if (ts.level === 25 || ts.level === 50 || ts.level === 100 || ts.level % 25 === 0) {
+      this.vfx.spawnConfetti(this.viewportWidth * 0.5, this.viewportHeight * 0.38, 18);
+      this.vfx.spawnText(
+        this.viewportWidth * 0.5,
+        this.viewportHeight * 0.32,
+        `Lv ${ts.level}!`,
+        '#ffe08a',
+        1.35,
+        1.2,
+      );
+      audioEngine.playFanfare();
+    }
 
     if (def.regionId === this.state.activeRegionId && ts.trainCount > prevTrains) {
       const laneY = getTrackLaneY(def.slotIndex, this.viewportHeight);
@@ -1655,8 +1790,6 @@ export class GameEngine {
     }
 
     // Advance zero-GC train pool
-    const station = getStationBounds(this.viewportWidth);
-    const activeRegionId = this.state.activeRegionId;
     const isLowPower = this.state.settings.lowPowerMode;
     const pool = this.trainPool;
 
@@ -1698,11 +1831,10 @@ export class GameEngine {
       tr.progress += stepSpeed * dt * tr.direction;
 
       // Ambient steam/smoke/plasma & chug only for visible region (zero wasted particles)
-      if (tr.regionId === activeRegionId && this.canvas !== null) {
-        const laneY = getTrackLaneY(tr.slotIndex, this.viewportHeight);
-        const startX = -10;
-        const endX = station.left + 12;
-        const drawX = startX + (endX - startX) * tr.progress;
+      if (this.canvas !== null) {
+        const screen = screenOfTrain(tr.trackId, tr.progress, this.camera, this.viewportWidth, this.viewportHeight);
+        const laneY = screen.y;
+        const drawX = screen.x;
 
         tr.steamTimer -= dt;
         if (tr.steamTimer <= 0) {
@@ -1760,9 +1892,10 @@ export class GameEngine {
           this.state.stats.totalDeliveries += 1;
           this.incrementContractMetric('deliveries', 1);
 
-          if (tr.regionId === activeRegionId && this.canvas !== null) {
-            const laneY = getTrackLaneY(tr.slotIndex, this.viewportHeight);
-            const fxX = station.left + 10;
+          if (this.canvas !== null) {
+            const screen = screenOfTrain(tr.trackId, tr.progress, this.camera, this.viewportWidth, this.viewportHeight);
+            const laneY = screen.y;
+            const fxX = screen.x;
             this.vfx.spawnCoins(fxX, laneY - 18, this.hudCashTargetX, this.hudCashTargetY, 2, payout * 0.5);
             this.vfx.spawnText(fxX, laneY - 26, `+${formatMoney(payout)}`, '#ffe08a', 0.92, 0.78);
             this.vfx.spawnSteam(fxX, laneY - 4, -18, -14, '#d6b89c', 3.8, 'dust');
@@ -1815,109 +1948,38 @@ export class GameEngine {
     const w = this.viewportWidth;
     const h = this.viewportHeight;
     const dpr = this.canvasDpr;
-    const regionId = this.state.activeRegionId;
     const shake = this.vfx.getShakeOffset();
-    const shakeX = shake.x;
-    const shakeY = shake.y;
 
-    ctx.setTransform(dpr, 0, 0, dpr, shakeX * dpr, shakeY * dpr);
-
-    // 1. Single fast blit of cached multi-layer region diorama backdrop
-    this.atlas.drawBackdrop(ctx, regionId, w, h);
-
-    // 2. Soft drifting cloud puffs (zero allocation)
-    for (let i = 0; i < CLOUD_COUNT; i++) {
-      this.atlas.drawCloud(ctx, this.cloudVariant[i], this.cloudX[i], this.cloudY[i], this.cloudScale[i], 0.65);
-    }
-
-    // 3. Lightweight animated backdrop props (windmill blades & signal masts)
-    const anchors = this.atlas.getCachedAnchors(regionId, w, h);
-    if (anchors.windmillHub !== null) {
-      this.atlas.drawWindmillBlades(
-        ctx,
-        anchors.windmillHub.x,
-        anchors.windmillHub.y,
-        anchors.windmillHub.size,
-        this.worldClockSec * 0.72,
-      );
-    }
-    const signalPulse = 0.7 + 0.3 * Math.sin(this.worldClockSec * 5.0);
-    const regionIndices = REGION_TRACK_INDICES[regionId];
-    for (let s = 0; s < anchors.signalMasts.length; s++) {
-      const mast = anchors.signalMasts[s];
-      const tIdx = s < regionIndices.length ? regionIndices[s] : -1;
-      const isUnlocked = tIdx >= 0 && this.trackUnlocked[tIdx] === 1;
-      this.atlas.drawSignalLight(ctx, mast.x, mast.y, mast.size, isUnlocked, signalPulse);
-    }
-
-    // 4. Active trains sorted naturally by lane (slotIndex 0 back -> 3 foreground)
-    const station = getStationBounds(w);
-    const startX = -10;
-    const endX = station.left + 12;
-    const spanX = endX - startX;
-    const pool = this.trainPool;
-
-    for (let lane = 0; lane < 4; lane++) {
-      const railY = getTrackLaneY(lane, h);
-      const laneScale = getTrackLaneScale(lane);
-
-      for (let i = 0; i < MAX_TRAINS; i++) {
-        const tr = pool[i];
-        if (!tr.active || tr.regionId !== regionId || tr.slotIndex !== lane) continue;
-
-        const facingRight = tr.direction === 1;
-        const drawX = startX + spanX * tr.progress;
-        const sq = tr.bounceTimer > 0
-          ? this.vfx.getSquashStretch(tr.bounceTimer, tr.bounceIntensity)
-          : null;
-
-        if (sq !== null) {
-          ctx.setTransform(
-            dpr * sq.scaleX,
-            0,
-            0,
-            dpr * sq.scaleY,
-            (drawX + shakeX) * dpr,
-            (railY + shakeY) * dpr,
-          );
-          // Trailing cargo wagons behind locomotive
-          const dirSign = facingRight ? -1 : 1;
-          for (let wg = tr.wagonCount; wg >= 1; wg--) {
-            this.atlas.drawWagon(
-              ctx,
-              tr.cargoType,
-              dirSign * (52 + (wg - 1) * 44) * laneScale,
-              0,
-              facingRight,
-              laneScale,
-            );
-          }
-          this.atlas.drawLoco(ctx, tr.locoClass, 0, 0, facingRight, laneScale);
-          ctx.setTransform(dpr, 0, 0, dpr, shakeX * dpr, shakeY * dpr);
-        } else {
-          const dirSign = facingRight ? -1 : 1;
-          for (let wg = tr.wagonCount; wg >= 1; wg--) {
-            this.atlas.drawWagon(
-              ctx,
-              tr.cargoType,
-              drawX + dirSign * (52 + (wg - 1) * 44) * laneScale,
-              railY,
-              facingRight,
-              laneScale,
-            );
-          }
-          this.atlas.drawLoco(ctx, tr.locoClass, drawX, railY, facingRight, laneScale);
-        }
+    if (this.followTrainIndex !== null) {
+      const followed = this.trainPool[this.followTrainIndex];
+      if (followed?.active) {
+        const world = trainWorldPosition(followed.trackId, followed.progress);
+        this.camera.x += (world.x - this.camera.x) * 0.14;
+        this.camera.y += (world.y - this.camera.y) * 0.14;
+      } else {
+        this.followTrainIndex = null;
       }
     }
 
-    // 5. Dynamic ambient time-of-day lighting tint (skipped in lowPowerMode)
-    if (!this.state.settings.lowPowerMode) {
-      const phase = (this.worldClockSec % DAY_NIGHT_CYCLE_SEC) / DAY_NIGHT_CYCLE_SEC;
-      this.atlas.drawDynamicLightingOverlay(ctx, w, h, phase, regionId);
-    }
+    ctx.setTransform(dpr, 0, 0, dpr, shake.x * dpr, shake.y * dpr);
+    renderIsoCity({
+      ctx,
+      viewW: w,
+      viewH: h,
+      dpr,
+      camera: this.camera,
+      state: this.state,
+      trains: this.trainPool,
+      worldClockSec: this.worldClockSec,
+      lowPower: this.state.settings.lowPowerMode,
+      follow: {
+        trainIndex: this.followTrainIndex,
+        trackId:
+          this.followTrainIndex !== null ? this.trainPool[this.followTrainIndex]?.trackId ?? null : null,
+      },
+      selectedBuildingId: this.selectedBuildingId,
+    });
 
-    // 6. Overdrive golden vignette rim glow
     if (this.overdriveRemainingSec > 0) {
       const pulse = 0.08 + 0.05 * Math.sin(this.worldClockSec * 12);
       ctx.globalAlpha = pulse;
@@ -1926,7 +1988,6 @@ export class GameEngine {
       ctx.globalAlpha = 1;
     }
 
-    // 7. Zero-allocation VFX pool (steam, sparks, plasma, confetti, flying coins, floating text)
     this.vfx.render(ctx);
   }
 

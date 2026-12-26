@@ -2358,6 +2358,296 @@ button:focus-visible,
   border-style: dashed;
 }
 
+/* ---------- Isometric city play view ---------- */
+.app-shell.city-play {
+  background: #8fd0f5;
+}
+
+.app-shell.city-play .game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.city-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 8px) 10px 0;
+  pointer-events: none;
+}
+
+.city-top > * {
+  pointer-events: auto;
+}
+
+.city-cash {
+  display: flex;
+  flex-direction: column;
+  min-width: 118px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #f5b83d;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+
+.city-cash .cash-value {
+  color: #b45309;
+  font-size: 18px;
+}
+
+.city-cash .cps-value {
+  color: #15803d;
+  padding-left: 0;
+}
+
+.goal-banner,
+.boost-chip,
+.district-chip {
+  position: absolute;
+  z-index: 18;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+}
+
+.goal-banner {
+  top: calc(var(--safe-top) + 62px);
+  left: 10px;
+  right: 10px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  text-align: left;
+}
+
+.goal-banner .goal-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.goal-banner .goal-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.goal-bar {
+  margin-top: 5px;
+  height: 8px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.goal-bar > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #f5b83d, #22c55e);
+}
+
+.boost-chip {
+  top: calc(var(--safe-top) + 128px);
+  right: 10px;
+  min-width: 92px;
+  min-height: 56px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #c084fc, #7c3aed);
+  color: #fff;
+  font-weight: 900;
+}
+
+.boost-chip.is-active {
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+  color: #0f172a;
+}
+
+.district-chip {
+  top: calc(var(--safe-top) + 128px);
+  left: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.city-dock {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--safe-bottom) + 8px);
+  z-index: 22;
+  display: grid;
+  grid-template-columns: 56px 1fr 56px 56px;
+  gap: 8px;
+  align-items: end;
+}
+
+.dock-btn {
+  min-height: 56px;
+  border-radius: 16px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #1e3a8a;
+}
+
+.dock-btn.income {
+  background: linear-gradient(180deg, #c084fc, #7c3aed);
+  box-shadow: 0 4px 0 #5b21b6;
+  font-size: 14px;
+}
+
+.city-sheet,
+.building-sheet,
+.train-card,
+.reward-card,
+.guide-card {
+  position: absolute;
+  z-index: 40;
+  background: #fffaf0;
+  color: #0f172a;
+  border: 3px solid #f5b83d;
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+}
+
+.city-sheet {
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--safe-bottom) + 76px);
+  max-height: 52%;
+  overflow: auto;
+  padding: 12px;
+}
+
+.building-sheet,
+.train-card,
+.reward-card {
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--safe-bottom) + 80px);
+  padding: 14px;
+}
+
+.guide-card {
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--safe-bottom) + 80px);
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+}
+
+.guide-face {
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #f5b83d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.guide-copy {
+  flex: 1;
+}
+
+.guide-copy strong {
+  display: block;
+  font-size: 14px;
+}
+
+.city-sheet .upgrade-card,
+.city-sheet .manager-card,
+.city-sheet .shop-card,
+.city-sheet .contract-card {
+  background: #fff;
+  color: #0f172a;
+  border-color: #e7d3a1;
+}
+
+.city-sheet .card-title,
+.city-sheet .shop-title,
+.building-sheet .card-title,
+.train-card .card-title,
+.reward-card .card-title,
+.building-sheet p,
+.train-card p,
+.reward-card p {
+  color: #0f172a;
+}
+
+.goal-bar > span {
+  background: linear-gradient(90deg, #f59e0b, #22c55e);
+}
+
+.map-glow {
+  position: absolute;
+  z-index: 15;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  border: 3px solid #f5b83d;
+  box-shadow: 0 0 0 8px rgba(245, 184, 61, 0.28);
+  pointer-events: none;
+  animation: coach-pulse 1s ease-in-out infinite;
+}
+
+.loading-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #38bdf8 0%, #fde68a 100%);
+  color: #0f172a;
+}
+
+.loading-splash h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 3px 0 #b45309;
+}
+
+.loading-bar {
+  width: 220px;
+  height: 16px;
+  margin-top: 18px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+.loading-bar > span {
+  display: block;
+  height: 100%;
+  width: 70%;
+  background: #22c55e;
+}
+
 /* Landscape portal iframes: keep a portrait phone column with side bars */
 @media (min-aspect-ratio: 1 / 1) {
   #app {

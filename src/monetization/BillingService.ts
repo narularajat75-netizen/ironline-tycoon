@@ -770,7 +770,7 @@ export class MockSandboxAdAdapter implements RewardedAdAdapter {
     if (this.options.simulateAdOutcome === 'no_fill') {
       return {
         status: 'no_fill',
-        message: '[SANDBOX] Simulated ad no-fill. Please try again shortly.',
+        message: 'No video available right now. Please try again shortly.',
       };
     }
 
@@ -784,14 +784,14 @@ export class MockSandboxAdAdapter implements RewardedAdAdapter {
     if (this.options.simulateAdOutcome === 'dismissed_early') {
       return {
         status: 'dismissed_early',
-        message: '[SANDBOX] Simulated early ad close — reward not granted.',
+        message: 'Watch the full video to earn the reward.',
       };
     }
 
     return {
       status: 'rewarded',
       ssvVerificationId: `sbx_ssv_${placementId}_${Date.now()}_${playerId.slice(0, 8)}`,
-      message: `[SANDBOX] Simulated rewarded video completed for ${placementId}.`,
+      message: 'Reward earned!',
     };
   }
 }
@@ -1336,7 +1336,7 @@ export class BillingService {
     if (this.adPortal === 'crazygames') return 'CRAZYGAMES';
     if (this.adPortal === 'gamedistribution') return 'GAMEDISTRIBUTION';
     if (this.adPortal === 'admob') return this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
-    return this.isSandbox ? 'SANDBOX TEST MODE' : this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
+    return this.platform === 'ios' ? 'APP STORE' : this.platform === 'android' ? 'GOOGLE PLAY' : 'STATION SHOP';
   }
 
   async initialize(): Promise<void> {
