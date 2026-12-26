@@ -13,12 +13,27 @@
     "test:watch": "vitest",
     "cap:sync": "npx cap sync",
     "cap:ios": "npx cap open ios",
+    "ios:sync": "npm run build && npx cap sync ios",
     "cap:android": "npx cap open android"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3"
+  },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^2.1.8"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.21.5": true,
+    "fsevents@2.3.3": true
   }
 }

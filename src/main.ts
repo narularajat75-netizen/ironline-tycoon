@@ -2,13 +2,16 @@ import './ui/styles.css';
 import { GameEngine } from './game/GameEngine.ts';
 import { BillingService } from './monetization/BillingService.ts';
 import { adRevenueManager } from './monetization/AdRevenueManager.ts';
+import { installNativeAdMobBridge } from './monetization/nativeAdMobBridge.ts';
 import { GameUI } from './ui/GameUI.ts';
 
-function boot(): void {
+async function boot(): Promise<void> {
   const root = document.getElementById('app');
   if (!root) {
     throw new Error('Missing #app root element');
   }
+
+  await installNativeAdMobBridge();
 
   const engine = new GameEngine();
   const billing = new BillingService();
@@ -55,9 +58,11 @@ function boot(): void {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
+  document.addEventListener('DOMContentLoaded', () => {
+    void boot();
+  }, { once: true });
 } else {
-  boot();
+  void boot();
 }
 
 if (
