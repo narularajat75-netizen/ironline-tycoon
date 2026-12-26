@@ -7,7 +7,6 @@
 import type {
   ActiveEvent,
   BulkMode,
-  RegionDef,
   RegionId,
   TabId,
 } from '../core/types.ts';
@@ -37,22 +36,14 @@ import {
 import { BillingService } from '../monetization/BillingService.ts';
 import { haptics } from '../audio/Haptics.ts';
 import { audioEngine } from '../audio/AudioEngine.ts';
+import { ICONS, locoIcon } from './icons.ts';
+import type { AdPortalId } from '../monetization/ads/types.ts';
+import { portalHidesIap, portalRequiresBreakAds } from '../monetization/ads/portalDetect.ts';
 
 type ModalId = 'none' | 'offline' | 'daily' | 'ipo' | 'settings';
+type CoachStep = 'tap' | 'upgrade' | 'done';
 
-const REGION_EMOJIS: Record<RegionId, string> = {
-  oakridge: '🌲',
-  redrock: '🏜️',
-  alpine: '🏔️',
-  neotokyo: '🌆',
-};
-
-const LOCO_EMOJIS: Record<RegionDef['locoClass'], string> = {
-  steam: '🚂',
-  diesel: '🚆',
-  electric: '🚄',
-  maglev: '🚅',
-};
+const COACH_KEY = 'ironline_coach_v1';
 
 const ROLE_LABELS: Record<string, string> = {
   auto_dispatch: 'AUTO',
@@ -64,12 +55,12 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const TAB_DEFS: readonly { id: TabId; icon: string; label: string }[] = [
-  { id: 'tracks', icon: '🚂', label: 'Tracks' },
-  { id: 'factories', icon: '🏭', label: 'Factory' },
-  { id: 'managers', icon: '👷', label: 'Crew' },
-  { id: 'contracts', icon: '📋', label: 'Goals' },
-  { id: 'prestige', icon: '📈', label: 'IPO' },
-  { id: 'shop', icon: '🛍️', label: 'Shop' },
+  { id: 'tracks', icon: ICONS.tracks, label: 'Tracks' },
+  { id: 'factories', icon: ICONS.factory, label: 'Factory' },
+  { id: 'managers', icon: ICONS.crew, label: 'Crew' },
+  { id: 'contracts', icon: ICONS.goals, label: 'Goals' },
+  { id: 'prestige', icon: ICONS.ipo, label: 'IPO' },
+  { id: 'shop', icon: ICONS.shop, label: 'Shop' },
 ];
 
 const BULK_MODES: readonly BulkMode[] = [1, 10, 100, 'MAX'];
@@ -98,6 +89,10 @@ export interface GameUICallbacks {
   onAdOffered?: (placementId: RewardedAdPlacementId) => void;
   onAdTapped?: (placementId: RewardedAdPlacementId) => void;
   getAdRevenueSummary?: () => { impressions: number; estRevenueUsd: number; arpdauUsd: number };
+  portal?: AdPortalId;
+  requestMidgame?: () => Promise<void>;
+  onGameplayBreak?: (paused: boolean) => void;
+  onPortalPlay?: () => Promise<void>;
 }
 
 export class GameUI {
@@ -108,11 +103,13 @@ export class GameUI {
 
   private activeTab: TabId = 'tracks';
   private activeModal: ModalId = 'none';
-  private lastSnapshot: EngineSnapshot | null = null;
   private lastDeckRenderMs = 0;
   private lastCashBounceMs = 0;
   private lastCashSeen = 0;
+  private displayedCash = 0;
   private busyAction = false;
+  private coachStep: CoachStep = 'done';
+  private readonly portal: AdPortalId;
   private unsubscribe: (() => void) | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
@@ -124,7 +121,6 @@ export class GameUI {
   private cpsValueEl!: HTMLElement;
   private gemValueEl!: HTMLElement;
   private sfxBtnEl!: HTMLButtonElement;
-  private musicBtnEl!: HTMLButtonElement;
   private fpsBtnEl!: HTMLButtonElement;
   private eventBannerEl!: HTMLElement;
   private eventLabelEl!: HTMLElement;
@@ -136,6 +132,9 @@ export class GameUI {
   private dailyBadgeBtnEl!: HTMLButtonElement;
   private offlineBannerEl!: HTMLButtonElement;
   private tapHintEl!: HTMLElement;
+  private coachEl!: HTMLElement;
+  private splashEl!: HTMLElement;
+  private pauseEl!: HTMLElement;
   private bulkBarEl!: HTMLElement;
   private cardsScrollEl!: HTMLElement;
   private tabBarEl!: HTMLElement;
@@ -155,6 +154,8 @@ export class GameUI {
     this.engine = engine;
     this.billing = billing;
     this.callbacks = callbacks;
+    this.portal = callbacks.portal ?? billing.adPortal;
+    this.coachStep = this.readCoachStep();
 
     this.buildShell();
     this.bindEvents();
@@ -175,6 +176,23 @@ export class GameUI {
     const pending = this.engine.getPendingOffline();
     if (pending && pending.earned > 0 && pending.elapsedSec >= 60) {
       this.openModal('offline');
+    } else if (this.engine.canClaimDailyToday() && this.coachStep === 'done') {
+      this.dailyBadgeBtnEl.classList.add('has-dot');
+    }
+
+    this.syncCoach();
+    if (portalRequiresBreakAds(this.portal)) {
+      this.splashEl.classList.remove('hidden');
+    }
+  }
+
+  public setPauseOverlay(visible: boolean, reason: 'ad' | 'resume_gate' = 'ad'): void {
+    this.pauseEl.classList.toggle('hidden', !visible);
+    this.pauseEl.dataset.reason = reason;
+    const label = this.pauseEl.querySelector('.pause-copy');
+    if (label) {
+      label.textContent =
+        reason === 'resume_gate' ? 'Tap to continue dispatching' : 'Ad break — railway paused';
     }
   }
 
@@ -205,20 +223,19 @@ export class GameUI {
           <div class="hud-kpis">
             <div class="hud-cash-pill" id="hud-cash-pill" aria-label="Cash balance">
               <div class="cash-row">
-                <span class="cash-coin-dot" aria-hidden="true"></span>
+                <span class="cash-coin-dot" aria-hidden="true">${ICONS.coin}</span>
                 <span class="cash-value num" id="hud-cash-value">$0</span>
               </div>
               <span class="cps-value num" id="hud-cps-value">$0/s</span>
             </div>
             <div class="hud-gem-pill" aria-label="Gems balance">
-              <span class="gem-icon" aria-hidden="true">💎</span>
+              <span class="gem-icon" aria-hidden="true">${ICONS.gem}</span>
               <span class="gem-value num" id="hud-gem-value">0</span>
             </div>
           </div>
           <div class="hud-actions">
-            <button type="button" class="hud-icon-btn" id="btn-sfx" aria-label="Toggle sound effects" title="SFX">🔊</button>
-            <button type="button" class="hud-icon-btn" id="btn-music" aria-label="Toggle music" title="Music">🎵</button>
-            <button type="button" class="hud-icon-btn fps-badge is-good num" id="btn-settings" aria-label="Settings and FPS" title="Settings">60</button>
+            <button type="button" class="hud-icon-btn" id="btn-sfx" aria-label="Toggle sound effects" title="SFX">${ICONS.sound}</button>
+            <button type="button" class="hud-icon-btn" id="btn-settings" aria-label="Settings" title="Settings">${ICONS.settings}</button>
           </div>
         </header>
 
@@ -240,14 +257,19 @@ export class GameUI {
         <main class="viewport-wrap" id="viewport-wrap">
           <canvas class="game-canvas" id="game-canvas"></canvas>
           <button type="button" class="daily-badge-btn" id="btn-daily" aria-label="Daily rewards">
-            🎁 <span>Daily</span>
+            ${ICONS.gift} <span>Daily</span>
             <span class="tab-dot hidden" id="daily-dot"></span>
           </button>
           <button type="button" class="offline-banner hidden" id="offline-banner"></button>
-          <div class="tap-boost-hint" id="tap-hint">Tap rails to boost!</div>
+          <div class="tap-boost-hint" id="tap-hint">Tap rails to boost</div>
           <button type="button" class="overdrive-pill" id="overdrive-pill">
-            ⚡ <span>Tap Boost</span>
+            ${ICONS.bolt} <span>Tap Boost</span>
           </button>
+          <div class="coach-card hidden" id="coach-card" role="status">
+            <div class="coach-kicker">Stationmaster tip</div>
+            <div class="coach-title" id="coach-title">Tap the rails</div>
+            <div class="coach-body" id="coach-body">Every tap sparks Overdrive and sends trains faster.</div>
+          </div>
         </main>
 
         <section class="deck">
@@ -278,6 +300,21 @@ export class GameUI {
         </div>
 
         <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+        <div class="portal-splash hidden" id="portal-splash">
+          <div class="portal-splash-card">
+            <div class="portal-kicker">Ironline Tycoon</div>
+            <div class="portal-title">Rail Empire</div>
+            <p>Dispatch steam, diesel, electric, and maglev lines. Optional videos boost profit — never required.</p>
+            <button type="button" class="buy-btn buy-brass portal-play" id="btn-portal-play">
+              <span>Play</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="pause-overlay hidden" id="pause-overlay">
+          <span class="pause-copy">Ad break — railway paused</span>
+        </button>
       </div>
     `;
 
@@ -288,7 +325,6 @@ export class GameUI {
     this.cpsValueEl = this.root.querySelector('#hud-cps-value') as HTMLElement;
     this.gemValueEl = this.root.querySelector('#hud-gem-value') as HTMLElement;
     this.sfxBtnEl = this.root.querySelector('#btn-sfx') as HTMLButtonElement;
-    this.musicBtnEl = this.root.querySelector('#btn-music') as HTMLButtonElement;
     this.fpsBtnEl = this.root.querySelector('#btn-settings') as HTMLButtonElement;
     this.eventBannerEl = this.root.querySelector('#event-banner') as HTMLElement;
     this.eventLabelEl = this.root.querySelector('#event-label') as HTMLElement;
@@ -300,6 +336,9 @@ export class GameUI {
     this.dailyBadgeBtnEl = this.root.querySelector('#btn-daily') as HTMLButtonElement;
     this.offlineBannerEl = this.root.querySelector('#offline-banner') as HTMLButtonElement;
     this.tapHintEl = this.root.querySelector('#tap-hint') as HTMLElement;
+    this.coachEl = this.root.querySelector('#coach-card') as HTMLElement;
+    this.splashEl = this.root.querySelector('#portal-splash') as HTMLElement;
+    this.pauseEl = this.root.querySelector('#pause-overlay') as HTMLElement;
     this.bulkBarEl = this.root.querySelector('#bulk-bar') as HTMLElement;
     this.cardsScrollEl = this.root.querySelector('#cards-scroll') as HTMLElement;
     this.tabBarEl = this.root.querySelector('#tab-bar') as HTMLElement;
@@ -324,6 +363,7 @@ export class GameUI {
         this.tapHintDismissed = true;
         this.tapHintEl.classList.add('hidden');
       }
+      this.advanceCoach('tap');
     });
 
     // Overdrive pill tap (triggers boost directly from thumb edge!)
@@ -343,15 +383,6 @@ export class GameUI {
       haptics.light();
       this.renderHudControls();
       this.showToast(!s.sfxEnabled ? 'SFX enabled' : 'SFX muted', 'info');
-    });
-
-    this.musicBtnEl.addEventListener('click', () => {
-      audioEngine.unlock();
-      const s = this.engine.getState().settings;
-      this.engine.updateSettings({ musicEnabled: !s.musicEnabled });
-      haptics.light();
-      this.renderHudControls();
-      this.showToast(!s.musicEnabled ? 'Ambient rail music on' : 'Music paused', 'info');
     });
 
     this.fpsBtnEl.addEventListener('click', () => {
@@ -443,6 +474,20 @@ export class GameUI {
       this.engine.resize();
       this.updateHudCashTarget();
     });
+
+    this.splashEl.querySelector('#btn-portal-play')?.addEventListener('click', () => {
+      void this.handlePortalPlay();
+    });
+
+    this.pauseEl.addEventListener('click', () => {
+      this.callbacks.onGameplayBreak?.(false);
+    });
+  }
+
+  private async handlePortalPlay(): Promise<void> {
+    audioEngine.unlock();
+    this.splashEl.classList.add('hidden');
+    await this.callbacks.onPortalPlay?.();
   }
 
   private updateHudCashTarget(): void {
@@ -455,10 +500,9 @@ export class GameUI {
   }
 
   private onSnapshot(snap: EngineSnapshot): void {
-    this.lastSnapshot = snap;
-
     // Instant KPI updates (cached text nodes only — zero DOM reconstruction!)
-    this.cashValueEl.textContent = formatMoney(snap.cash);
+    this.displayedCash = this.tickToward(this.displayedCash, snap.cash);
+    this.cashValueEl.textContent = formatMoney(this.displayedCash);
     this.cpsValueEl.textContent = `${formatMoney(snap.cashPerSec)}/s`;
     this.gemValueEl.textContent = Math.floor(snap.gems).toLocaleString();
 
@@ -485,15 +529,10 @@ export class GameUI {
 
   private renderHudControls(): void {
     const s = this.engine.getState().settings;
-    this.sfxBtnEl.textContent = s.sfxEnabled ? '🔊' : '🔇';
+    this.sfxBtnEl.innerHTML = s.sfxEnabled ? ICONS.sound : ICONS.mute;
     this.sfxBtnEl.classList.toggle('is-muted', !s.sfxEnabled);
-    this.musicBtnEl.textContent = s.musicEnabled ? '🎵' : '🎶';
-    this.musicBtnEl.classList.toggle('is-muted', !s.musicEnabled);
-
-    const fps = this.lastSnapshot ? Math.round(this.lastSnapshot.telemetry.fps) : 60;
-    this.fpsBtnEl.textContent = `${fps}`;
-    this.fpsBtnEl.classList.toggle('is-good', fps >= 50);
-    this.fpsBtnEl.classList.toggle('is-warn', fps < 50);
+    this.fpsBtnEl.innerHTML = ICONS.settings;
+    this.fpsBtnEl.classList.remove('is-good', 'is-warn', 'fps-badge');
   }
 
   private renderEventRibbon(ev: ActiveEvent | null, boostSec: number): void {
@@ -530,8 +569,8 @@ export class GameUI {
     this.overdrivePillEl.classList.toggle('is-active', active);
     this.overdrivePillEl.classList.toggle('is-ready', !active && meter >= 75);
     this.overdrivePillEl.innerHTML = active
-      ? `🔥 <span>OVERDRIVE ${Math.ceil(remSec)}s</span>`
-      : `⚡ <span>Tap Boost</span>`;
+      ? `${ICONS.bolt} <span>OVERDRIVE ${Math.ceil(remSec)}s</span>`
+      : `${ICONS.bolt} <span>Tap Boost</span>`;
   }
 
   private renderBadges(snap: EngineSnapshot): void {
@@ -565,9 +604,8 @@ export class GameUI {
           data-region="${r.id}"
           data-region-id="${r.id}"
         >
-          <span>${REGION_EMOJIS[r.id]}</span>
           <span class="region-name">${r.name.split(' ')[0]}</span>
-          ${unlocked ? '' : `<span class="region-lock num">🔒${formatMoney(r.unlockCost)}</span>`}
+          ${unlocked ? '' : `<span class="region-lock num">${ICONS.lock}${formatMoney(r.unlockCost)}</span>`}
         </button>
       `;
     }).join('');
@@ -584,7 +622,7 @@ export class GameUI {
         managers: '12 Rail Managers',
         contracts: 'Active Contracts',
         prestige: 'Rail Baron IPO',
-        shop: this.billing.statusBadge,
+        shop: 'Station Shop',
       };
       ctxLabel.textContent = titles[this.activeTab];
     }
@@ -655,7 +693,7 @@ export class GameUI {
           const canBuy = state.cash >= t.unlockCost;
           return `
             <div class="upgrade-card locked${canBuy ? ' affordable' : ''}">
-              <div class="card-icon">${LOCO_EMOJIS[t.locoClass]}</div>
+              <div class="card-icon">${locoIcon(t.locoClass)}</div>
               <div class="card-body">
                 <div class="card-header">
                   <span class="card-title">${escapeHtml(t.name)}</span>
@@ -717,7 +755,7 @@ export class GameUI {
 
         return `
           <div class="upgrade-card${quote.affordable ? ' affordable' : ''}">
-            <div class="card-icon" title="Tap Dispatch">${LOCO_EMOJIS[t.locoClass]}</div>
+            <div class="card-icon" title="Tap Dispatch">${locoIcon(t.locoClass)}</div>
             <div class="card-body">
               <div class="card-header">
                 <span class="card-title">${escapeHtml(t.name)}</span>
@@ -761,7 +799,7 @@ export class GameUI {
           const canBuy = state.cash >= f.unlockCost;
           return `
             <div class="upgrade-card locked${canBuy ? ' affordable' : ''}">
-              <div class="card-icon">🏭</div>
+              <div class="card-icon">${ICONS.factory}</div>
               <div class="card-body">
                 <div class="card-header">
                   <span class="card-title">${escapeHtml(f.name)}</span>
@@ -790,7 +828,7 @@ export class GameUI {
 
         return `
           <div class="upgrade-card${quote.affordable ? ' affordable' : ''}">
-            <div class="card-icon">🏭</div>
+            <div class="card-icon">${ICONS.factory}</div>
             <div class="card-body">
               <div class="card-header">
                 <span class="card-title">${escapeHtml(f.name)}</span>
@@ -869,7 +907,7 @@ export class GameUI {
     const streakBanner = `
       <div class="shop-card ad-card" style="margin-bottom:8px">
         <div class="shop-info">
-          <div class="shop-title">🎁 7-Day Daily Streak</div>
+          <div class="shop-title">7-Day Daily Streak</div>
           <div class="shop-desc">Day ${this.engine.getState().dailyStreak.currentDay}/7 · Free gems, cash &amp; 2× boost</div>
         </div>
         <button type="button" class="buy-btn ${dailyReady ? 'buy-brass' : 'buy-cyan'}" data-action="open_daily">
@@ -898,7 +936,7 @@ export class GameUI {
                 </div>
                 <div class="contract-rewards">
                   <span class="reward-chip is-gold num">💰 ${formatMoney(c.rewardCash)}</span>
-                  <span class="reward-chip is-gem num">💎 ${c.rewardGems}</span>
+                  <span class="reward-chip is-gem num">${ICONS.gem} ${c.rewardGems}</span>
                   <span class="num" style="margin-left:auto;color:var(--ink-muted);font-size:11px">
                     ${c.metric === 'earnings' ? `${formatMoney(c.progress)} / ${formatMoney(c.target)}` : `${Math.floor(c.progress).toLocaleString()} / ${Math.floor(c.target).toLocaleString()}`}
                   </span>
@@ -929,7 +967,7 @@ export class GameUI {
     return `
       <div class="prestige-panel">
         <div class="prestige-hero">
-          <div class="prestige-title">📈 Rail Baron IPO</div>
+          <div class="prestige-title">Rail Baron IPO</div>
           <div class="prestige-subtitle">
             Go public to cash in your run for permanent IPO Shares. Gems, VIP status,
             and Daily Streak stay yours forever!
@@ -1005,27 +1043,30 @@ export class GameUI {
               data-id="${ad.id}"
               ${avail.available ? '' : 'disabled'}
             >
-              <span>${label}</span>
+              <span>${label === 'WATCH AD' ? `${ICONS.video} WATCH` : label}</span>
             </button>
           </div>
         `;
       })
       .join('');
 
-    const revStats = this.callbacks.getAdRevenueSummary?.();
+    const hideIap = portalHidesIap(this.portal);
     const sandboxNotice = `
-      <div class="shop-card" style="background:rgba(15,35,54,0.65);border-style:dashed">
+      <div class="shop-card pledge-card">
         <div class="shop-info">
           <div class="shop-badge is-popular">${escapeHtml(this.billing.statusBadge)}</div>
-          <div class="shop-title">Player-Love-First Guarantee</div>
+          <div class="shop-title">Play free, boost if you want</div>
           <div class="shop-desc">
-            Zero forced pop-up or banner ads. All 4 regions &amp; IPO prestige are 100% playable free.
-            ${this.billing.isSandbox && revStats ? ` · [Sandbox] Est. Ad Rev: $${revStats.estRevenueUsd.toFixed(4)} (${revStats.impressions} views)` : ''}
+            Optional rewarded videos only. Regions and IPO stay fully playable without watching.
           </div>
         </div>
-        <button type="button" class="buy-btn buy-cyan" data-action="restore_purchases">
+        ${
+          hideIap
+            ? ''
+            : `<button type="button" class="buy-btn buy-cyan" data-action="restore_purchases">
           <span>RESTORE</span>
-        </button>
+        </button>`
+        }
       </div>
     `;
 
@@ -1050,16 +1091,17 @@ export class GameUI {
       </div>
     `;
 
-    return `
-      ${sandboxNotice}
+    const iapBlock = hideIap
+      ? ''
+      : `
       <div class="vip-card">
         <div class="shop-badge is-vip">VIP RAIL BARON</div>
         <div class="shop-title">${escapeHtml(vipDef.displayName)} ${isVip ? '✓ ACTIVE' : ''}</div>
         <div class="vip-perks">
-          <div class="vip-perk">⏰ 24h Offline Cap (vs 8h)</div>
-          <div class="vip-perk">💰 2× Permanent Revenue</div>
-          <div class="vip-perk">💎 40 Daily Bonus Gems</div>
-          <div class="vip-perk">👑 +100 Welcome Gems</div>
+          <div class="vip-perk">24h Offline Cap (vs 8h)</div>
+          <div class="vip-perk">2× Permanent Revenue</div>
+          <div class="vip-perk">40 Daily Bonus Gems</div>
+          <div class="vip-perk">+100 Welcome Gems</div>
         </div>
         <button
           type="button"
@@ -1108,11 +1150,15 @@ export class GameUI {
           <span>${hasStarter ? 'OWNED' : `$${starterDef.referencePriceUsd.toFixed(2)}`}</span>
         </button>
       </div>
-
-      <div class="bulk-label" style="margin:6px 2px 2px">Optional Rewarded Videos (Zero Forced Ads)</div>
-      ${adCards}
       <div class="bulk-label" style="margin:8px 2px 2px">Gem Packs</div>
       ${gemGrid}
+    `;
+
+    return `
+      ${sandboxNotice}
+      ${iapBlock}
+      <div class="bulk-label" style="margin:6px 2px 2px">Optional rewarded videos</div>
+      ${adCards}
     `;
   }
 
@@ -1150,6 +1196,7 @@ export class GameUI {
       if (res.ok) {
         haptics.light();
         this.flashCard(btn);
+        this.advanceCoach('upgrade');
       }
       this.renderDeck(true);
       return;
@@ -1311,7 +1358,7 @@ export class GameUI {
       const hasNoAds = state.entitlements.noAds;
       return `
         <div class="modal-header">
-          <div class="modal-title">🚂 Welcome Back!</div>
+          <div class="modal-title">Welcome Back</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1329,7 +1376,7 @@ export class GameUI {
           </div>
           <div class="modal-actions">
             <button type="button" class="buy-btn buy-cyan" data-modal-action="offline_double">
-              <span>${hasNoAds ? '⚡ CLAIM 2× INSTANT' : '▶ WATCH AD · 2× PAYOUT'}</span>
+              <span>${hasNoAds ? 'CLAIM 2× INSTANT' : `${ICONS.video} WATCH · 2×`}</span>
             </button>
             <button type="button" class="buy-btn buy-emerald" data-modal-action="offline_collect">
               <span>Collect ${formatMoney(pending.earned)}</span>
@@ -1344,7 +1391,7 @@ export class GameUI {
       const curDay = state.dailyStreak.currentDay;
       return `
         <div class="modal-header">
-          <div class="modal-title">🎁 7-Day Login Streak</div>
+          <div class="modal-title">7-Day Login Streak</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1355,7 +1402,7 @@ export class GameUI {
               return `
                 <div class="streak-cell${claimed ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}">
                   <div class="streak-day">Day ${r.day}</div>
-                  <div style="font-size:15px">💎${r.gems}</div>
+                  <div class="streak-gems num">${r.gems} gems</div>
                   <div class="num" style="font-size:10px;color:var(--ink-muted)">${r.boostMinutes ? `2× ${r.boostMinutes}m` : `${r.cashSeconds}s`}</div>
                 </div>
               `;
@@ -1381,7 +1428,7 @@ export class GameUI {
       const nextMult = calcPrestigeMultiplier(state.prestigeShares + pending);
       return `
         <div class="modal-header">
-          <div class="modal-title">📈 Confirm IPO Launch</div>
+          <div class="modal-title">Confirm IPO Launch</div>
           <button type="button" class="modal-close" data-modal-action="close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
@@ -1518,6 +1565,7 @@ export class GameUI {
       if (res.ok) {
         haptics.success();
         this.showToast(`IPO Complete! +${res.sharesEarned} permanent shares!`, 'success');
+        await this.callbacks.requestMidgame?.();
       }
       this.closeModal();
       return;
@@ -1557,6 +1605,63 @@ export class GameUI {
       this.engine.hardReset();
       this.showToast('Fresh rail empire started!', 'info');
       this.closeModal();
+    }
+  }
+
+  private tickToward(current: number, target: number): number {
+    if (!Number.isFinite(current)) return target;
+    const delta = target - current;
+    if (Math.abs(delta) < 0.5) return target;
+    return current + delta * 0.38;
+  }
+
+  private readCoachStep(): CoachStep {
+    try {
+      const raw = localStorage.getItem(COACH_KEY);
+      if (raw === 'done' || raw === 'upgrade' || raw === 'tap') return raw;
+    } catch {
+      /* private mode */
+    }
+    return this.engine.getState().stats.totalTaps > 0 ? 'upgrade' : 'tap';
+  }
+
+  private persistCoach(): void {
+    try {
+      localStorage.setItem(COACH_KEY, this.coachStep);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private advanceCoach(from: 'tap' | 'upgrade'): void {
+    if (from === 'tap' && this.coachStep === 'tap') {
+      this.coachStep = 'upgrade';
+      this.persistCoach();
+      this.syncCoach();
+    } else if (from === 'upgrade' && this.coachStep !== 'done') {
+      this.coachStep = 'done';
+      this.persistCoach();
+      this.syncCoach();
+    }
+  }
+
+  private syncCoach(): void {
+    if (this.coachStep === 'done') {
+      this.coachEl.classList.add('hidden');
+      this.tapHintEl.classList.toggle('hidden', this.tapHintDismissed);
+      return;
+    }
+    this.coachEl.classList.remove('hidden');
+    this.tapHintEl.classList.add('hidden');
+    const title = this.coachEl.querySelector('#coach-title');
+    const body = this.coachEl.querySelector('#coach-body');
+    if (this.coachStep === 'tap') {
+      if (title) title.textContent = 'Tap the rails';
+      if (body) body.textContent = 'Boost the first train. Coins fly into your cash pill.';
+    } else {
+      if (title) title.textContent = 'Upgrade Pinecrest Local';
+      if (body) body.textContent = 'Spend cash on the glowing card to earn more every trip.';
+      this.cardsScrollEl.querySelector('.upgrade-card')?.classList.add('coach-target');
     }
   }
 }

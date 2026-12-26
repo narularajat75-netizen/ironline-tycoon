@@ -28,6 +28,8 @@ import {
   type RewardedAdReward,
   type StorePlatform,
 } from './catalog.ts';
+import { createAdProvider } from './ads/createAdProvider.ts';
+import type { AdPortalId, AdProvider } from './ads/types.ts';
 
 // ---------------------------------------------------------------------------
 // Core Billing & Receipt Types
@@ -1261,9 +1263,33 @@ interface AdPlacementLedgerEntry {
 
 const AD_LEDGER_STORAGE_KEY = 'ironline_ad_ledger_v1';
 
+class ProviderAdAdapter implements RewardedAdAdapter {
+  readonly platform: StorePlatform;
+  readonly isSandbox: boolean;
+  constructor(private readonly provider: AdProvider) {
+    this.platform = provider.portal === 'admob' ? 'android' : 'sandbox';
+    this.isSandbox = provider.isSandbox;
+  }
+  initialize(): Promise<void> {
+    return this.provider.initialize();
+  }
+  isReady(placementId: RewardedAdPlacementId): Promise<boolean> {
+    return this.provider.isReady(placementId);
+  }
+  show(
+    placementId: RewardedAdPlacementId,
+    playerId: string,
+    onProgress?: (pct: number) => void,
+  ) {
+    return this.provider.showRewarded(placementId, playerId, onProgress);
+  }
+}
+
 export class BillingService {
   readonly billingAdapter: BillingAdapter;
   readonly adAdapter: RewardedAdAdapter;
+  readonly adProvider: AdProvider;
+  readonly adPortal: AdPortalId;
   private readonly validationBaseUrl?: string;
   private readonly appVersion: string;
   private adLedger: Partial<Record<RewardedAdPlacementId, AdPlacementLedgerEntry>> = {};
@@ -1288,11 +1314,12 @@ export class BillingService {
 
     if (config.customAdAdapter) {
       this.adAdapter = config.customAdAdapter;
-    } else if ((detected === 'ios' || detected === 'android') && cap?.Plugins?.AdMobRewarded) {
-      this.adAdapter = new AdMobRewardedAdAdapter(detected, cap.Plugins.AdMobRewarded);
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions, portal: 'sandbox' });
     } else {
-      this.adAdapter = new MockSandboxAdAdapter(config.sandboxOptions);
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions });
+      this.adAdapter = new ProviderAdAdapter(this.adProvider);
     }
+    this.adPortal = this.adProvider.portal;
 
     this.adLedger = this.loadAdLedger();
   }
@@ -1306,6 +1333,9 @@ export class BillingService {
   }
 
   get statusBadge(): string {
+    if (this.adPortal === 'crazygames') return 'CRAZYGAMES';
+    if (this.adPortal === 'gamedistribution') return 'GAMEDISTRIBUTION';
+    if (this.adPortal === 'admob') return this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
     return this.isSandbox ? 'SANDBOX TEST MODE' : this.platform === 'ios' ? 'APP STORE' : 'GOOGLE PLAY';
   }
 

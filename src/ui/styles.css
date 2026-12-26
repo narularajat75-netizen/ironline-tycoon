@@ -1900,9 +1900,20 @@ button:focus-visible,
 @media (max-height: 680px) {
   :root {
     --hud-h: 46px;
-    --ribbon-h: 30px;
-    --region-h: 32px;
+    --ribbon-h: 28px;
+    --region-h: 36px;
     --tab-h: 50px;
+  }
+
+  .region-pill {
+    min-height: 36px;
+  }
+
+  .daily-badge-btn,
+  .overdrive-pill,
+  .hud-icon-btn {
+    height: 36px;
+    min-width: 36px;
   }
 
   .upgrade-card,
@@ -2116,4 +2127,256 @@ button:focus-visible,
   font-size: 0;
   color: transparent;
   overflow: hidden;
+}
+
+/* ==========================================================================
+   Premium stationmaster overhaul — brass ledger, SVG icons, coach, portals
+   ========================================================================== */
+
+:root {
+  --bg-navy: #08141f;
+  --bg-panel: #12283c;
+  --hud-h: 58px;
+  --tab-h: 62px;
+}
+
+.ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex: 0 0 auto;
+}
+
+.cash-coin-dot {
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.cash-coin-dot .ico,
+.gem-icon .ico,
+.hud-icon-btn .ico,
+.tab-icon .ico,
+.card-icon .ico,
+.daily-badge-btn .ico,
+.overdrive-pill .ico,
+.buy-btn .ico,
+.reward-chip .ico,
+.region-lock .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.tab-icon .ico {
+  width: 22px;
+  height: 22px;
+}
+
+.card-icon .ico {
+  width: 28px;
+  height: 28px;
+}
+
+.top-hud {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 138, 0.08), transparent 42%),
+    linear-gradient(180deg, #12263a 0%, #0a1724 100%);
+  border-bottom: 1px solid rgba(245, 184, 61, 0.28);
+}
+
+.hud-cash-pill {
+  min-width: 124px;
+  max-width: 176px;
+  padding: 6px 12px 5px 8px;
+  background: linear-gradient(180deg, #2a2110 0%, #16110a 100%);
+  border: 1.5px solid rgba(255, 224, 138, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 180, 0.28),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.hud-gem-pill {
+  height: 36px;
+  padding: 0 10px;
+}
+
+.hud-icon-btn {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #f8fafc;
+}
+
+.hud-icon-btn::after {
+  display: none;
+}
+
+.region-pill {
+  min-height: 44px;
+}
+
+.bulk-btn {
+  min-width: 44px;
+  height: 36px;
+}
+
+.daily-badge-btn,
+.overdrive-pill {
+  height: 44px;
+  min-width: 44px;
+}
+
+.tab-btn {
+  min-height: 58px;
+}
+
+.upgrade-card,
+.manager-card,
+.contract-card {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 138, 0.05), transparent 40%),
+    linear-gradient(180deg, #173049 0%, #102234 100%);
+}
+
+.upgrade-card.coach-target {
+  outline: 2px solid var(--brass-bright);
+  box-shadow: 0 0 0 4px rgba(245, 184, 61, 0.22), 0 8px 20px var(--brass-glow);
+  animation: coach-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes coach-pulse {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+.coach-card {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 12;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(8, 18, 28, 0.92);
+  border: 1.5px solid rgba(255, 224, 138, 0.55);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+
+.coach-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+}
+
+.coach-title {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink-primary);
+}
+
+.coach-body {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.portal-splash,
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 12, 20, 0.88);
+}
+
+.portal-splash-card {
+  width: min(100%, 320px);
+  padding: 22px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #173049 0%, #102235 100%);
+  border: 1.5px solid rgba(245, 184, 61, 0.55);
+  text-align: center;
+}
+
+.portal-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+}
+
+.portal-title {
+  margin: 6px 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.portal-splash-card p {
+  margin: 0 0 16px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.portal-play {
+  width: 100%;
+  min-height: 48px;
+}
+
+.pause-overlay {
+  border: 0;
+  color: var(--brass-bright);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.region-mark {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.region-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pledge-card {
+  border-style: dashed;
+}
+
+/* Landscape portal iframes: keep a portrait phone column with side bars */
+@media (min-aspect-ratio: 1 / 1) {
+  #app {
+    background:
+      radial-gradient(circle at 50% 20%, #1a3b58 0%, #07111c 68%);
+  }
+
+  .app-shell {
+    width: min(100vw, 390px);
+    height: 100dvh;
+    max-width: 430px;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.12), 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (min-width: 520px) and (min-height: 640px) and (max-aspect-ratio: 1 / 1) {
+  .app-shell {
+    width: min(calc(100vw - 32px), 424px);
+    height: min(94dvh, 880px);
+  }
 }

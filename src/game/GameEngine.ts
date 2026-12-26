@@ -304,6 +304,7 @@ export class GameEngine {
 
   private rafId: number | null = null;
   private running = false;
+  private adPaused = false;
   private lastRafMs = 0;
   private worldClockSec = 0;
   private persistAccumMs = 0;
@@ -354,7 +355,9 @@ export class GameEngine {
       this.emaFps = this.emaFps * 0.9 + instFps * 0.1;
     }
 
-    this.tick(clampedDt);
+    if (!this.adPaused) {
+      this.tick(clampedDt);
+    }
     this.render();
 
     const frameElapsedMs = nowHiResMs() - t0;
@@ -546,6 +549,14 @@ export class GameEngine {
       this.hudCashTargetX = x;
       this.hudCashTargetY = y;
     }
+  }
+
+  public setAdPaused(paused: boolean): void {
+    this.adPaused = paused;
+  }
+
+  public isAdPaused(): boolean {
+    return this.adPaused;
   }
 
   public start(): void {
