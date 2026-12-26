@@ -13,6 +13,11 @@ Portrait (9:16) one-handed mobile Train & Logistics Business Tycoon built with *
 2. Select **Build Android APK & AAB (Capacitor Cloud Build)** → **Run workflow**.
 3. Download **`ironline-tycoon-android-debug-apk`** to install straight on your Android phone, or **`ironline-tycoon-android-release-aab`** for Google Play signing.
 
+## iOS Simulator & Unsigned Archive (macOS / GitHub Actions)
+1. Local Mac: `npm ci && npm run build && npx cap sync ios && npx cap run ios`
+2. Cloud: **Actions → Build iOS (Capacitor, unsigned)** builds a Simulator `.app` and an unsigned Release archive.
+3. App Store signing still needs your Apple Developer account. See [`docs/IOS_APP_STORE_OWNER.md`](docs/IOS_APP_STORE_OWNER.md).
+
 ## Key Features
 - **4 Regions & Locomotive Eras:** Oakridge Valley (Steam) → Redrock Canyon (Diesel) → Alpine Express (Electric) → Neo-Tokyo Megacity (Maglev)
 - **16 Tracks, 12 Factories & 12 Rail Managers** (auto-dispatch, speed, cargo value, discount, offline cap, surge chance)
@@ -34,4 +39,5 @@ npm run build    # strict TypeScript + Vite production build (~71 kB gzip)
 - [`docs/LAUNCH_CHECKLIST_TODAY.md`](docs/LAUNCH_CHECKLIST_TODAY.md) — Exact founder steps for App Store, Google Play & AdMob
 - [`docs/AD_REVENUE_LAUNCH_PLAYBOOK.md`](docs/AD_REVENUE_LAUNCH_PLAYBOOK.md) — Mediation, UMP/ATT consent, SSV & revenue math
 - [`docs/PACKAGING_GUIDE.md`](docs/PACKAGING_GUIDE.md) — Capacitor iOS & Android signing/submission guide
+- [`docs/IOS_APP_STORE_OWNER.md`](docs/IOS_APP_STORE_OWNER.md) — iOS build status, test AdMob IDs, and App Store steps only the owner can do
 - [`store-assets/`](store-assets/) — App icons, feature graphic, splash, `app-ads.txt`, ASO listings (EN + 6 locales)

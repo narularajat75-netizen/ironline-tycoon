@@ -1286,10 +1286,14 @@ export class BillingService {
       this.billingAdapter = new MockSandboxBillingAdapter(config.sandboxOptions);
     }
 
+    const nativePlatform = cap?.getPlatform?.();
     if (config.customAdAdapter) {
       this.adAdapter = config.customAdAdapter;
-    } else if ((detected === 'ios' || detected === 'android') && cap?.Plugins?.AdMobRewarded) {
-      this.adAdapter = new AdMobRewardedAdAdapter(detected, cap.Plugins.AdMobRewarded);
+    } else if (
+      (nativePlatform === 'ios' || nativePlatform === 'android') &&
+      cap?.Plugins?.AdMobRewarded
+    ) {
+      this.adAdapter = new AdMobRewardedAdAdapter(nativePlatform, cap.Plugins.AdMobRewarded);
     } else {
       this.adAdapter = new MockSandboxAdAdapter(config.sandboxOptions);
     }

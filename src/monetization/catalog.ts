@@ -307,7 +307,7 @@ export const REWARDED_AD_PLACEMENTS: readonly RewardedAdPlacementDef[] = [
   {
     id: 'boost_2x_4h',
     adUnitIds: {
-      ios: 'ca-app-pub-REPLACE_ME/ios-boost-2x-4h',
+      ios: 'ca-app-pub-3940256099942544/1712485313',
       android: 'ca-app-pub-REPLACE_ME/android-boost-2x-4h',
     },
     title: '2× Revenue Boost (4h)',
@@ -324,7 +324,7 @@ export const REWARDED_AD_PLACEMENTS: readonly RewardedAdPlacementDef[] = [
   {
     id: 'double_offline',
     adUnitIds: {
-      ios: 'ca-app-pub-REPLACE_ME/ios-double-offline',
+      ios: 'ca-app-pub-3940256099942544/1712485313',
       android: 'ca-app-pub-REPLACE_ME/android-double-offline',
     },
     title: 'Double Offline Earnings',
@@ -340,7 +340,7 @@ export const REWARDED_AD_PLACEMENTS: readonly RewardedAdPlacementDef[] = [
   {
     id: 'instant_surge',
     adUnitIds: {
-      ios: 'ca-app-pub-REPLACE_ME/ios-instant-surge',
+      ios: 'ca-app-pub-3940256099942544/1712485313',
       android: 'ca-app-pub-REPLACE_ME/android-instant-surge',
     },
     title: 'Instant Cargo Surge',
@@ -357,7 +357,7 @@ export const REWARDED_AD_PLACEMENTS: readonly RewardedAdPlacementDef[] = [
   {
     id: 'free_gems_ad',
     adUnitIds: {
-      ios: 'ca-app-pub-REPLACE_ME/ios-free-gems',
+      ios: 'ca-app-pub-3940256099942544/1712485313',
       android: 'ca-app-pub-REPLACE_ME/android-free-gems',
     },
     title: 'Free Gems Dispatch',
