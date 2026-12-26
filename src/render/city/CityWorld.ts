@@ -617,14 +617,14 @@ export class CityWorld {
       const route = CITY_ROUTES.find((r) => r.trackId === tr.trackId);
       if (!route) continue;
       const curve = new THREE.CatmullRomCurve3(route.tiles.map((p) => new THREE.Vector3(p.x, 0.08, p.y)));
-      const spacing = 0.055;
+      const spacing = 0.078;
       node.children.forEach((child, idx) => {
         let t = tr.progress - idx * spacing * (tr.direction === 1 ? 1 : -1);
         t = Math.max(0, Math.min(1, t));
         const pos = curve.getPointAt(t);
         const tan = curve.getTangentAt(t);
         child.position.copy(pos);
-        child.scale.setScalar(1.05);
+        child.scale.setScalar(1.48);
         const yaw = Math.atan2(-tan.z, tan.x) + (tr.direction === 1 ? 0 : Math.PI);
         child.rotation.y = yaw;
         child.traverse((obj) => {

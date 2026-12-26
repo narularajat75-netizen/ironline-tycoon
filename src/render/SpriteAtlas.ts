@@ -2527,7 +2527,7 @@ export class SpriteAtlas {
       ctx.lineTo(bounds.centerX, depotY + 4);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = '#2563eb';
+      ctx.fillStyle = '#1aa8a4';
       ctx.fillRect(bounds.left + 2, depotY + depotH * 0.56, bounds.width - 4, 6.5);
     } else {
       // Neo-Tokyo sleek glass & neon terminal canopy

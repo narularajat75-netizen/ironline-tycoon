@@ -135,7 +135,8 @@ function buildSteam(): THREE.Group {
 
   const cab = mesh(new THREE.BoxGeometry(0.52, 0.58, 0.66), emeraldDark, -0.68, 0.66, 0);
   g.add(cab);
-  const cabRoof = mesh(new THREE.BoxGeometry(0.6, 0.08, 0.74), emerald, -0.68, 0.98, 0);
+  const cabRoof = mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.62, 14, 1, false, 0, Math.PI), emerald, -0.68, 0.96, 0);
+  cabRoof.rotation.z = Math.PI / 2;
   g.add(cabRoof);
   const cabLip = mesh(new THREE.BoxGeometry(0.62, 0.03, 0.76), brass, -0.68, 0.93, 0, false);
   g.add(cabLip);
@@ -211,9 +212,11 @@ function buildDiesel(): THREE.Group {
   g.add(mesh(new THREE.BoxGeometry(1.95, 0.1, 0.5), ink, -0.02, 0.18, 0));
   g.add(mesh(new THREE.BoxGeometry(1.7, 0.08, 0.58), burgundyDark, -0.08, 0.26, 0));
 
-  const body = mesh(new THREE.BoxGeometry(1.52, 0.54, 0.66), burgundy, -0.2, 0.56, 0);
+  const body = mesh(new THREE.BoxGeometry(1.52, 0.42, 0.66), burgundy, -0.2, 0.5, 0);
   g.add(body);
-  const roof = mesh(new THREE.BoxGeometry(1.38, 0.12, 0.7), cream, -0.24, 0.88, 0);
+  const upper = mesh(new THREE.BoxGeometry(1.46, 0.22, 0.64), cream, -0.22, 0.78, 0);
+  g.add(upper);
+  const roof = mesh(new THREE.BoxGeometry(1.38, 0.1, 0.7), cream, -0.24, 0.92, 0);
   g.add(roof);
   const roofCap = mesh(new THREE.BoxGeometry(1.1, 0.05, 0.5), mat(CREAM_DARK, 0.18, 0.4), -0.24, 0.91, 0, false);
   g.add(roofCap);
@@ -272,10 +275,13 @@ function buildBullet(maglev: boolean): THREE.Group {
   hull.position.set(0.95, 0.5, 0);
   g.add(hull);
 
-  const stripe = mesh(new THREE.BoxGeometry(1.82, 0.1, 0.72), teal, -0.08, 0.4, 0, false);
+  const stripe = mesh(new THREE.BoxGeometry(1.82, 0.12, 0.74), teal, -0.08, 0.42, 0, false);
   g.add(stripe);
-  const noseStripe = mesh(new THREE.BoxGeometry(0.28, 0.08, 0.42), teal, 0.78, 0.38, 0, false);
+  const noseStripe = mesh(new THREE.BoxGeometry(0.42, 0.1, 0.5), teal, 0.72, 0.36, 0, false);
   g.add(noseStripe);
+  const noseBand = mesh(new THREE.TorusGeometry(0.22, 0.035, 8, 16), teal, 0.78, 0.42, 0, false);
+  noseBand.rotation.y = Math.PI / 2;
+  g.add(noseBand);
   const skirt = mesh(new THREE.BoxGeometry(1.78, 0.1, 0.52), maglev ? tealDark : shade, -0.06, 0.22, 0);
   g.add(skirt);
   const skirtStripe = mesh(new THREE.BoxGeometry(1.7, 0.035, 0.54), teal, -0.06, 0.28, 0, false);
