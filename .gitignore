@@ -21,3 +21,8 @@ android/
 .wrangler/
 coverage/
 build/
+playwright-report/
+test-results/
+blob-report/
+visual-artifacts/
+playwright/.cache/
