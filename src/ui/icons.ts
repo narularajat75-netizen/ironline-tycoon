@@ -45,16 +45,16 @@ export const ICONS = {
     '<path d="M4.4 9.2 6 4.8h12l1.6 4.4v1.6a2.4 2.4 0 0 1-4.8 0 2.4 2.4 0 0 1-4.8 0 2.4 2.4 0 0 1-4.8 0V9.2Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.2 12.6V19.2h11.6v-6.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   ),
   steam: svg(
-    '<rect x="3.2" y="11.2" width="13.4" height="5.4" rx="1.2" fill="#b91c1c"/><rect x="6.2" y="7.2" width="5.2" height="4.4" rx="0.8" fill="#f5b83d"/><circle cx="7.2" cy="17.6" r="1.8" fill="#f5b83d"/><circle cx="13.4" cy="17.6" r="1.8" fill="#f5b83d"/><path d="M16.6 13.2h3.4l1.4 2.2h-4.8" fill="#e08a1e"/>',
+    '<rect x="3.2" y="11.2" width="13.4" height="5.4" rx="1.2" fill="#148a4a"/><rect x="6.2" y="7.2" width="5.2" height="4.4" rx="0.8" fill="#e0b03a"/><circle cx="7.2" cy="17.6" r="1.8" fill="#e0b03a"/><circle cx="13.4" cy="17.6" r="1.8" fill="#e0b03a"/><path d="M16.6 13.2h3.4l1.4 2.2h-4.8" fill="#d32222"/>',
   ),
   diesel: svg(
-    '<rect x="3" y="9.4" width="18" height="6.2" rx="1.4" fill="#0f766e"/><rect x="5" y="7.2" width="6.4" height="3" rx="0.6" fill="#f5b83d"/><circle cx="7.4" cy="17.2" r="1.7" fill="#cbd5e1"/><circle cx="16.4" cy="17.2" r="1.7" fill="#cbd5e1"/>',
+    '<rect x="3" y="9.4" width="18" height="6.2" rx="1.4" fill="#7c1e2c"/><rect x="5" y="7.2" width="6.4" height="3" rx="0.6" fill="#f4e6c4"/><circle cx="7.4" cy="17.2" r="1.7" fill="#e0b03a"/><circle cx="16.4" cy="17.2" r="1.7" fill="#e0b03a"/>',
   ),
   electric: svg(
-    '<rect x="3.2" y="9.6" width="17.6" height="5.8" rx="2.4" fill="#1d4ed8"/><rect x="5.4" y="11" width="4.2" height="2.4" rx="0.5" fill="#e0f2fe"/><circle cx="7.6" cy="17.1" r="1.6" fill="#93c5fd"/><circle cx="16.4" cy="17.1" r="1.6" fill="#93c5fd"/>',
+    '<rect x="3.2" y="9.6" width="17.6" height="5.8" rx="2.4" fill="#f6f3ec"/><rect x="3.2" y="13.2" width="17.6" height="1.6" fill="#1aa8a4"/><rect x="5.4" y="11" width="4.2" height="2.4" rx="0.5" fill="#1a2834"/><circle cx="7.6" cy="17.1" r="1.6" fill="#1aa8a4"/><circle cx="16.4" cy="17.1" r="1.6" fill="#1aa8a4"/>',
   ),
   maglev: svg(
-    '<rect x="2.8" y="10.2" width="18.4" height="5.2" rx="2.6" fill="#a21caf"/><path d="M4 16.8h16" stroke="#67e8f9" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12.8" r="1.3" fill="#f5d0fe"/>',
+    '<rect x="2.8" y="10.2" width="18.4" height="5.2" rx="2.6" fill="#f6f3ec"/><path d="M4 16.8h16" stroke="#1aa8a4" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12.8" r="1.3" fill="#1a2834"/>',
   ),
   lock: svg(
     '<rect x="6" y="10.4" width="12" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.4 10.4V8.2a3.6 3.6 0 0 1 7.2 0v2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>',

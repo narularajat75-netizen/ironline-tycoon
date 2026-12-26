@@ -39,8 +39,7 @@ import { ICONS, locoIcon } from './icons.ts';
 import type { AdPortalId } from '../monetization/ads/types.ts';
 import { portalHidesIap, portalRequiresBreakAds } from '../monetization/ads/portalDetect.ts';
 import { isDebugMode } from './debugFlag.ts';
-import { CITY_BUILDINGS, buildingCenter } from '../render/iso/IsoCity.ts';
-import { worldToScreen } from '../render/iso/IsoMath.ts';
+import { CITY_BUILDINGS } from '../render/iso/IsoCity.ts';
 
 type ModalId = 'none' | 'offline' | 'daily' | 'ipo' | 'settings' | 'reward';
 type CoachStep = 'tap' | 'upgrade' | 'train' | 'boost' | 'done';
@@ -256,10 +255,11 @@ export class GameUI {
         </button>
 
         <button type="button" class="district-chip" id="district-chip">Oakridge Valley</button>
-        <button type="button" class="boost-chip" id="boost-chip">
-          <div>x2 Income</div>
-          <div class="num" id="boost-timer">Watch ad</div>
-        </button>
+        <div class="offer-rail" id="offer-rail">
+          <button type="button" class="offer-bubble" id="offer-surge">3× Surge</button>
+          <button type="button" class="offer-bubble" data-sheet="goals">Contracts</button>
+        </div>
+        <div class="objective-row" id="objective-row"></div>
 
         <div class="event-banner event-idle hidden" id="event-banner">
           <span class="event-label" id="event-label">Next unlock</span>
@@ -302,7 +302,7 @@ export class GameUI {
 
         <nav class="city-dock" id="tab-bar" aria-label="Main navigation">
           <button type="button" class="dock-btn" data-sheet="shop">${ICONS.shop}<div>Shop</div></button>
-          <button type="button" class="dock-btn income" id="btn-income-boost">x2 Income</button>
+          <button type="button" class="dock-btn income" id="btn-income-boost"><span>x2</span><div id="boost-timer">Income</div></button>
           <button type="button" class="dock-btn" data-sheet="upgrades">${ICONS.tracks}<div>Build</div></button>
           <button type="button" class="dock-btn" data-sheet="goals">${ICONS.goals}<div>Cards</div><span class="tab-dot hidden" data-tab-dot="contracts"></span></button>
         </nav>
@@ -313,9 +313,11 @@ export class GameUI {
         <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
         <div class="loading-splash" id="loading-splash">
+          <div class="splash-logo" aria-hidden="true">🚂</div>
           <h1>IRONLINE</h1>
-          <div>Rail Empire</div>
+          <div class="splash-sub">Rail Empire</div>
           <div class="loading-bar"><span></span></div>
+          <div class="splash-load">Loading the city…</div>
         </div>
 
         <div class="portal-splash hidden" id="portal-splash">
@@ -352,7 +354,7 @@ export class GameUI {
     this.cardsScrollEl = this.root.querySelector('#cards-scroll') as HTMLElement;
     this.tabBarEl = this.root.querySelector('#tab-bar') as HTMLElement;
     this.goalBannerEl = this.root.querySelector('#goal-banner') as HTMLElement;
-    this.boostChipEl = this.root.querySelector('#boost-chip') as HTMLButtonElement;
+    this.boostChipEl = this.root.querySelector('#btn-income-boost') as HTMLButtonElement;
     this.citySheetEl = this.root.querySelector('#city-sheet') as HTMLElement;
     this.buildingSheetEl = this.root.querySelector('#building-sheet') as HTMLElement;
     this.trainCardEl = this.root.querySelector('#train-card') as HTMLElement;
@@ -465,7 +467,7 @@ export class GameUI {
     this.boostChipEl.addEventListener('click', () => {
       void this.watchBoostAd();
     });
-    this.root.querySelector('#btn-income-boost')?.addEventListener('click', () => {
+    this.root.querySelector('#offer-surge')?.addEventListener('click', () => {
       void this.watchBoostAd();
     });
     this.districtChipEl.addEventListener('click', () => {
@@ -1797,7 +1799,9 @@ export class GameUI {
       this.engine.followTrain(null);
       this.engine.selectBuilding(pick.building.id);
       this.trainCardEl.classList.add('hidden');
+      this.openCitySheet('none');
       this.openBuildingSheet(pick.building.id);
+      this.coachEl.classList.add('hidden');
       if (this.coachStep === 'tap') this.advanceCoach('tap');
       return;
     }
@@ -1851,6 +1855,9 @@ export class GameUI {
 
   private openCitySheet(sheet: CitySheet): void {
     this.citySheet = sheet;
+    this.buildingSheetEl.classList.add('hidden');
+    this.trainCardEl.classList.add('hidden');
+    this.coachEl.classList.toggle('hidden', sheet !== 'none' || this.coachStep === 'done');
     this.citySheetEl.classList.toggle('hidden', sheet === 'none');
     if (sheet === 'upgrades') this.activeTab = 'tracks';
     if (sheet === 'shop') this.activeTab = 'shop';
@@ -1867,10 +1874,13 @@ export class GameUI {
       this.trainCardEl.classList.add('hidden');
       return;
     }
+    this.citySheetEl.classList.add('hidden');
+    this.buildingSheetEl.classList.add('hidden');
+    this.coachEl.classList.add('hidden');
     this.trainCardEl.classList.remove('hidden');
     this.trainCardEl.innerHTML = `
       <div class="card-title">${escapeHtml(info.locoName)}</div>
-      <p>Route: ${escapeHtml(info.name)} → ${escapeHtml(info.destination)}</p>
+      <p>Route: ${escapeHtml(info.origin)} → ${escapeHtml(info.destination)}</p>
       <p>Cargo: ${escapeHtml(info.cargo)} · Next payout ${formatMoney(info.earnings)}</p>
       <button type="button" class="buy-btn buy-cyan" data-close-train><span>Stop following</span></button>`;
   }
@@ -1902,11 +1912,9 @@ export class GameUI {
       this.mapGlowEl.classList.add('hidden');
       return;
     }
-    const building = CITY_BUILDINGS.find((b) => b.id === 'oak_t0');
-    if (!building) return;
-    const c = buildingCenter(building);
-    const cam = this.engine.getCamera();
-    const p = worldToScreen(c.x, c.y, cam, this.canvasEl.clientWidth, this.canvasEl.clientHeight);
+    const projected = this.engine.projectBuilding('oak_t0');
+    if (!projected) return;
+    const p = projected;
     this.mapGlowEl.classList.remove('hidden');
     this.mapGlowEl.style.left = `${p.x}px`;
     this.mapGlowEl.style.top = `${p.y}px`;

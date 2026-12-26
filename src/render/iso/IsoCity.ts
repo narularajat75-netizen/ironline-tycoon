@@ -49,8 +49,8 @@ export const DISTRICTS: readonly DistrictDef[] = [
     name: 'Oakridge Valley',
     originX: 3,
     originY: 24,
-    ground: '#7dbe62',
-    groundAlt: '#6aaa52',
+    ground: '#7DB356',
+    groundAlt: '#6AA046',
     road: '#8b9098',
     accent: '#c9842a',
   },
@@ -59,30 +59,30 @@ export const DISTRICTS: readonly DistrictDef[] = [
     name: 'Redrock Canyon',
     originX: 24,
     originY: 24,
-    ground: '#d08a4c',
-    groundAlt: '#c0783c',
-    road: '#9a7a62',
-    accent: '#0f766e',
+    ground: '#E2B36B',
+    groundAlt: '#B9A85A',
+    road: '#5E6470',
+    accent: '#C2703F',
   },
   {
     id: 'alpine',
     name: 'Alpine Express',
     originX: 3,
     originY: 3,
-    ground: '#d7e6ef',
-    groundAlt: '#c5d7e4',
-    road: '#8ea0ae',
-    accent: '#2563eb',
+    ground: '#EEF3F7',
+    groundAlt: '#C9D8E6',
+    road: '#5E6470',
+    accent: '#2F6B45',
   },
   {
     id: 'neotokyo',
     name: 'Neo-Tokyo',
     originX: 24,
     originY: 3,
-    ground: '#3b3a62',
-    groundAlt: '#2f2e52',
-    road: '#4c4a78',
-    accent: '#e879f9',
+    ground: '#8E95A6',
+    groundAlt: '#4A4F5C',
+    road: '#4A4F5C',
+    accent: '#2F8C86',
   },
 ];
 
@@ -95,28 +95,53 @@ const DISTRICT_MAP: Record<RegionId, DistrictDef> = {
 
 function roofFor(regionId: RegionId, kind: BuildingKind): { roof: string; wall: string; wallDark: string } {
   if (regionId === 'oakridge') {
-    if (kind === 'factory') return { roof: '#b45309', wall: '#f3e0c2', wallDark: '#d2b48c' };
-    return { roof: '#b91c1c', wall: '#f6ead2', wallDark: '#d9c4a0' };
+    if (kind === 'factory') return { roof: '#4E5A6B', wall: '#C8643F', wallDark: '#8E3B24' };
+    return { roof: '#2F8C86', wall: '#B5502F', wallDark: '#8E3B24' };
   }
   if (regionId === 'redrock') {
-    if (kind === 'factory') return { roof: '#0f766e', wall: '#f0d2b0', wallDark: '#c9a27a' };
-    return { roof: '#c2410c', wall: '#f4dcc0', wallDark: '#d2ae86' };
+    if (kind === 'factory') return { roof: '#4E5A6B', wall: '#C2703F', wallDark: '#8E3B24' };
+    return { roof: '#D8743F', wall: '#C8643F', wallDark: '#8E3B24' };
   }
   if (regionId === 'alpine') {
-    if (kind === 'factory') return { roof: '#1d4ed8', wall: '#eef6fb', wallDark: '#c5d7e6' };
-    return { roof: '#1e3a8a', wall: '#f4f8fb', wallDark: '#cfdcea' };
+    if (kind === 'factory') return { roof: '#4E5A6B', wall: '#F3E2C0', wallDark: '#C9D8E6' };
+    return { roof: '#2F8C86', wall: '#F3E2C0', wallDark: '#C9D8E6' };
   }
-  if (kind === 'factory') return { roof: '#a21caf', wall: '#ddd6fe', wallDark: '#a5b4fc' };
-  return { roof: '#6d28d9', wall: '#ede9fe', wallDark: '#c4b5fd' };
+  if (kind === 'factory') return { roof: '#4E5A6B', wall: '#8E95A6', wallDark: '#4A4F5C' };
+  return { roof: '#2F8C86', wall: '#F3E2C0', wallDark: '#4A4F5C' };
 }
 
-function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[] } {
+function arc(
+  cx: number,
+  cy: number,
+  radius: number,
+  a0: number,
+  a1: number,
+  steps: number,
+): ScreenPoint[] {
+  const pts: ScreenPoint[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = a0 + ((a1 - a0) * i) / steps;
+    pts.push({ x: cx + Math.cos(t) * radius, y: cy + Math.sin(t) * radius });
+  }
+  return pts;
+}
+
+export interface TrackRibbon {
+  regionId: RegionId;
+  tiles: ScreenPoint[];
+}
+
+function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[]; ribbons: TrackRibbon[] } {
   const buildings: CityBuilding[] = [];
   const routes: CityRoute[] = [];
+  const ribbons: TrackRibbon[] = [];
 
   for (const region of REGIONS) {
     const d = DISTRICT_MAP[region.id];
     const colors = roofFor(region.id, 'depot');
+    const cx = d.originX + 9;
+    const cy = d.originY + 9;
+    const yard = { x: d.originX + 3.2, y: d.originY + 15.2 };
     buildings.push({
       id: `${region.id}_depot`,
       kind: 'depot',
@@ -126,7 +151,7 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[] } {
       tileY: d.originY + 14,
       w: 3,
       d: 2,
-      h: 28,
+      h: 18,
       ...colors,
     });
     buildings.push({
@@ -134,44 +159,67 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[] } {
       kind: 'gate',
       regionId: region.id,
       name: region.name,
-      tileX: d.originX + 9,
-      tileY: d.originY + 9,
+      tileX: d.originX + 14,
+      tileY: d.originY + 3,
       w: 2,
       d: 2,
-      h: 18,
+      h: 12,
       roof: d.accent,
-      wall: '#f8fafc',
-      wallDark: '#cbd5e1',
+      wall: '#F3E2C0',
+      wallDark: '#C9B79A',
     });
+
+    const loop = arc(cx, cy, 4.2, 0, Math.PI * 2, 28);
+    ribbons.push({ regionId: region.id, tiles: loop });
+    ribbons.push({
+      regionId: region.id,
+      tiles: [yard, { x: cx - 3.2, y: cy + 3.4 }, { x: cx - 1.2, y: cy + 4.0 }],
+    });
+
+    const stationSlots = [
+      { x: cx - 1.6, y: cy - 1.2, w: region.id === 'oakridge' ? 4 : 3, d: region.id === 'oakridge' ? 3 : 2 },
+      { x: d.originX + 4, y: d.originY + 4, w: 2, d: 2 },
+      { x: d.originX + 13, y: d.originY + 5, w: 2, d: 2 },
+      { x: d.originX + 12, y: d.originY + 13, w: 2, d: 2 },
+    ];
 
     region.tracks.forEach((track, i) => {
       const stationColors = roofFor(region.id, 'station');
-      const tileX = d.originX + 4 + (i % 2) * 8;
-      const tileY = d.originY + 3 + Math.floor(i / 2) * 7;
+      const slot = stationSlots[i] ?? stationSlots[0];
       buildings.push({
         id: track.id,
         kind: 'station',
         regionId: region.id,
         trackId: track.id,
-        name: track.name,
-        tileX,
-        tileY,
-        w: 3,
-        d: 2,
-        h: 34 + i * 2,
+        name: i === 0 && region.id === 'oakridge' ? 'Ironline Central' : track.name,
+        tileX: slot.x,
+        tileY: slot.y,
+        w: slot.w,
+        d: slot.d,
+        h: i === 0 ? 28 : 16,
         ...stationColors,
       });
 
-      const yard = { x: d.originX + 3.2, y: d.originY + 14.4 };
-      const mid = { x: d.originX + 6 + (i % 2) * 3, y: d.originY + 10 - i };
-      const end = { x: tileX + 1.4, y: tileY + 1.6 };
-      const tiles = [yard, mid, end];
+      const station = { x: slot.x + slot.w * 0.5, y: slot.y + slot.d + 0.8 };
+      const angle = Math.atan2(station.y - cy, station.x - cx);
+      const join = { x: cx + Math.cos(angle) * 4.2, y: cy + Math.sin(angle) * 4.2 };
+      const tiles = [
+        yard,
+        { x: cx - 2.4, y: cy + 3.6 },
+        ...arc(cx, cy, 4.2, Math.PI * 0.65, angle, 10),
+        join,
+        station,
+      ];
       routes.push({
         trackId: track.id,
         regionId: region.id,
         locoClass: track.locoClass,
         tiles,
         world: tiles.map((p) => isoProject(p.x, p.y)),
+      });
+      ribbons.push({
+        regionId: region.id,
+        tiles: [join, { x: (join.x + station.x) * 0.5, y: (join.y + station.y) * 0.5 }, station],
       });
     });
 
@@ -183,23 +231,24 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[] } {
         regionId: region.id,
         factoryId: factory.id,
         name: factory.name,
-        tileX: d.originX + 13,
-        tileY: d.originY + 3 + i * 5,
-        w: 3,
-        d: 3,
-        h: 30 + i * 3,
+        tileX: d.originX + 14,
+        tileY: d.originY + 8 + i * 3,
+        w: 2,
+        d: 2,
+        h: 16,
         ...factoryColors,
       });
     });
   }
 
-  return { buildings, routes };
+  return { buildings, routes, ribbons };
 }
 
 const CITY = buildCity();
 
 export const CITY_BUILDINGS: readonly CityBuilding[] = CITY.buildings;
 export const CITY_ROUTES: readonly CityRoute[] = CITY.routes;
+export const CITY_TRACK_RIBBONS: readonly TrackRibbon[] = CITY.ribbons;
 
 const ROUTE_BY_TRACK: Record<string, CityRoute> = {};
 for (const route of CITY_ROUTES) {

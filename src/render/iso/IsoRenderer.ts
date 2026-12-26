@@ -134,8 +134,8 @@ function drawTrain(
   facingRight: boolean,
 ): void {
   const body =
-    loco === 'steam' ? '#b91c1c' : loco === 'diesel' ? '#0f766e' : loco === 'electric' ? '#1d4ed8' : '#a21caf';
-  const cabin = loco === 'maglev' ? '#f5d0fe' : '#f5b83d';
+    loco === 'steam' ? '#148a4a' : loco === 'diesel' ? '#7c1e2c' : '#f6f3ec';
+  const cabin = loco === 'steam' ? '#e0b03a' : loco === 'diesel' ? '#f4e6c4' : '#1aa8a4';
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(facingRight ? 1 : -1, 1);

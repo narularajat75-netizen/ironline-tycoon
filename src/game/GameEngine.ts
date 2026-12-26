@@ -60,12 +60,12 @@ import { VfxPool } from '../render/VfxPool.ts';
 import {
   CITY_BUILDINGS,
   buildingCenter,
-  defaultCameraTarget,
-  trainWorldPosition,
   type CityBuilding,
 } from '../render/iso/IsoCity.ts';
 import { clamp, screenToWorld, worldToScreen, type CameraState } from '../render/iso/IsoMath.ts';
 import { renderIsoCity, screenOfTrain } from '../render/iso/IsoRenderer.ts';
+import { CityWorld } from '../render/city/CityWorld.ts';
+import { buildingCenter as cityBuildingCenter } from '../render/iso/IsoCity.ts';
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { haptics } from '../audio/Haptics.ts';
 import { EdgeSyncClient, mergeSavesCRDT } from '../sync/EdgeSyncClient.ts';
@@ -303,6 +303,7 @@ export class GameEngine {
   // Canvas & loop state
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
+  private cityWorld: CityWorld | null = null;
   private viewportWidth = 390;
   private viewportHeight = 320;
   private canvasDpr = 1;
@@ -492,10 +493,11 @@ export class GameEngine {
 
     this.coldStartMs = nowHiResMs() - startT0;
     this.telemetryOut.coldStartMs = this.coldStartMs;
-    const startCam = defaultCameraTarget();
-    this.camera.x = startCam.x;
-    this.camera.y = startCam.y;
-    this.camera.zoom = 0.92;
+    const oak = CITY_BUILDINGS.find((b) => b.id === 'oak_t0');
+    const start = oak ? cityBuildingCenter(oak) : { x: 12, y: 32 };
+    this.camera.x = start.x;
+    this.camera.y = start.y;
+    this.camera.zoom = 1;
   }
 
   // -------------------------------------------------------------------------
@@ -512,7 +514,9 @@ export class GameEngine {
 
   public mountCanvas(canvas: HTMLCanvasElement): void {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.cityWorld = new CityWorld(canvas);
+    this.cityWorld.setLowPower(this.state.settings.lowPowerMode);
+    this.ctx = null;
     this.resize();
     this.atlas.warmUp(this.viewportWidth, this.viewportHeight);
     if (this.state.activeRegionId !== 'oakridge') {
@@ -537,16 +541,18 @@ export class GameEngine {
     this.viewportWidth = width;
     this.viewportHeight = height;
     this.canvasDpr = dpr;
+    this.cityWorld?.resize(width, height, dpr);
 
-    const pixelW = Math.round(width * dpr);
-    const pixelH = Math.round(height * dpr);
-    if (this.canvas.width !== pixelW || this.canvas.height !== pixelH) {
-      this.canvas.width = pixelW;
-      this.canvas.height = pixelH;
-    }
-
-    if (this.ctx) {
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!this.cityWorld) {
+      const pixelW = Math.round(width * dpr);
+      const pixelH = Math.round(height * dpr);
+      if (this.canvas.width !== pixelW || this.canvas.height !== pixelH) {
+        this.canvas.width = pixelW;
+        this.canvas.height = pixelH;
+      }
+      if (this.ctx) {
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     }
 
     // Re-seed cloud vertical band inside upper sky
@@ -564,12 +570,13 @@ export class GameEngine {
 
   public panCamera(dxScreen: number, dyScreen: number): void {
     this.followTrainIndex = null;
+    this.cityWorld?.pan(dxScreen, dyScreen);
     this.camera.x -= dxScreen / this.camera.zoom;
     this.camera.y -= dyScreen / this.camera.zoom;
   }
 
   public zoomCamera(factor: number, screenX?: number, screenY?: number): void {
-    const next = clamp(this.camera.zoom * factor, 0.55, 1.85);
+    const next = clamp(this.camera.zoom * factor, 0.6, 1.8);
     if (screenX !== undefined && screenY !== undefined) {
       const before = screenToWorld(screenX, screenY, this.camera, this.viewportWidth, this.viewportHeight);
       this.camera.zoom = next;
@@ -581,16 +588,24 @@ export class GameEngine {
     } else {
       this.camera.zoom = next;
     }
+    this.cityWorld?.zoomBy(factor);
   }
 
   public focusRegion(regionId: RegionId): void {
     const building = CITY_BUILDINGS.find((b) => b.regionId === regionId && b.kind === 'station');
     if (!building) return;
     const c = buildingCenter(building);
-    const world = worldToScreen(c.x, c.y, { x: 0, y: 0, zoom: 1 }, 0, 0);
-    this.camera.x = world.x;
-    this.camera.y = world.y;
+    this.camera.x = c.x;
+    this.camera.y = c.y;
+    this.cityWorld?.focusTile(c.x, c.y);
     this.followTrainIndex = null;
+  }
+
+  public projectBuilding(buildingId: string): { x: number; y: number } | null {
+    const building = CITY_BUILDINGS.find((b) => b.id === buildingId);
+    if (!building || !this.cityWorld) return null;
+    const c = buildingCenter(building);
+    return this.cityWorld.projectTile(c.x, c.y);
   }
 
   public selectBuilding(buildingId: string | null): void {
@@ -610,6 +625,16 @@ export class GameEngine {
     | { type: 'train'; index: number; trackId: string }
     | { type: 'building'; building: CityBuilding }
     | { type: 'ground' } {
+    if (this.cityWorld) {
+      const hit = this.cityWorld.pick(localX, localY, this.trainPool);
+      if (hit.type === 'train' && hit.index !== undefined && hit.trackId) {
+        return { type: 'train', index: hit.index, trackId: hit.trackId };
+      }
+      if (hit.type === 'building' && hit.building) {
+        return { type: 'building', building: hit.building };
+      }
+      return { type: 'ground' };
+    }
     let bestTrain = -1;
     let bestTrainDist = 28;
     for (let i = 0; i < MAX_TRAINS; i++) {
@@ -647,6 +672,7 @@ export class GameEngine {
     name: string;
     locoName: string;
     destination: string;
+    origin: string;
     cargo: string;
     earnings: number;
     progress: number;
@@ -663,6 +689,7 @@ export class GameEngine {
       name: def.name,
       locoName: def.locoName,
       destination: tr.direction === 1 ? def.name : `${region.name} Yard`,
+      origin: tr.direction === 1 ? `${region.name} Yard` : def.name,
       cargo: region.cargoName,
       earnings: this.trackTripIncome[tr.trackIdx] / Math.max(1, this.trackSlotsAllocated[tr.trackIdx]),
       progress: tr.progress,
@@ -708,6 +735,8 @@ export class GameEngine {
     this.stop();
     this.listeners.clear();
     this.atlas.dispose();
+    this.cityWorld?.dispose();
+    this.cityWorld = null;
     this.vfx.clear();
   }
 
@@ -1942,31 +1971,24 @@ export class GameEngine {
   // -------------------------------------------------------------------------
 
   private render(): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-
-    const w = this.viewportWidth;
-    const h = this.viewportHeight;
-    const dpr = this.canvasDpr;
-    const shake = this.vfx.getShakeOffset();
-
-    if (this.followTrainIndex !== null) {
-      const followed = this.trainPool[this.followTrainIndex];
-      if (followed?.active) {
-        const world = trainWorldPosition(followed.trackId, followed.progress);
-        this.camera.x += (world.x - this.camera.x) * 0.14;
-        this.camera.y += (world.y - this.camera.y) * 0.14;
-      } else {
-        this.followTrainIndex = null;
-      }
+    if (this.cityWorld) {
+      this.cityWorld.sync(
+        this.state,
+        this.trainPool,
+        this.followTrainIndex,
+        this.selectedBuildingId,
+        this.worldClockSec,
+      );
+      return;
     }
 
-    ctx.setTransform(dpr, 0, 0, dpr, shake.x * dpr, shake.y * dpr);
+    const ctx = this.ctx;
+    if (!ctx) return;
     renderIsoCity({
       ctx,
-      viewW: w,
-      viewH: h,
-      dpr,
+      viewW: this.viewportWidth,
+      viewH: this.viewportHeight,
+      dpr: this.canvasDpr,
       camera: this.camera,
       state: this.state,
       trains: this.trainPool,
@@ -1979,15 +2001,6 @@ export class GameEngine {
       },
       selectedBuildingId: this.selectedBuildingId,
     });
-
-    if (this.overdriveRemainingSec > 0) {
-      const pulse = 0.08 + 0.05 * Math.sin(this.worldClockSec * 12);
-      ctx.globalAlpha = pulse;
-      ctx.fillStyle = '#f5b83d';
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalAlpha = 1;
-    }
-
     this.vfx.render(ctx);
   }
 

@@ -82,22 +82,22 @@ Every locomotive must read unmistakably at a glance on a `5.5"` phone screen aga
 
 1. **Steam (`steam`) — *Ironwood Brass Express***
    - **Silhouette:** Tall flared smokestack, cylindrical boiler with twin brass domes, swept sloped cowcatcher, large spoked crimson driving wheels with brass coupling rod, tall cab, coal bunker.
-   - **Palette:** Deep crimson `#b91c1c` / `#dc2626`, burnished brass `#f5b83d` / `#ffe08a`, matte charcoal iron `#1e293b`, warm headlamp glow `#fef08a`.
+   - **Palette:** Emerald `#148a4a` / `#0c5c32`, burnished brass `#e0b03a` / `#ffe08a`, red cowcatcher `#d32222`, warm headlamp glow `#fef08a`.
    - **Signature read:** Warm circular headlamp rim + connecting rod sheen + brass boiler bands.
 
 2. **Diesel (`diesel`) — *Canyon Twin-Cab Hauler***
    - **Silhouette:** Bold chamfered twin-cab freight nose, flat high-shoulder hood with side radiator louver grilles, heavy recessed fuel tank slung between dual bogie trucks.
-   - **Palette:** Deep industrial teal `#0f766e` / `#14b8a6`, signal yellow chevron band `#facc15` / `#f59e0b`, steel bogies `#334155`, amber roof beacons.
+   - **Palette:** Burgundy `#7c1e2c` / `#54141e`, cream `#f4e6c4`, brass trim `#e0b03a`, smoked glass `#1a2834`.
    - **Signature read:** Diagonal twin-tone racing stripe + chunky freight mass.
 
 3. **Electric (`electric`) — *Alpine Cobalt Bullet***
    - **Silhouette:** Long aerodynamic chisel nosecone, sleek continuous flush roofline, recessed smoked cockpit glass with sky streak, rooftop diamond **pantograph** touching the catenary plane.
-   - **Palette:** Pearlescent white `#f8fafc` / `#e2e8f0`, cobalt rail blue `#1d4ed8` / `#2563eb`, sky-cyan pinstripe `#38bdf8`, copper pantograph head `#f59e0b`.
+   - **Palette:** Pearl white `#f6f3ec` / `#e4e0d6`, electric teal stripe `#1aa8a4`, smoked glass `#1a2834`.
    - **Signature read:** Swept bullet profile + raised pantograph silhouette.
 
 4. **Maglev (`maglev`) — *Neo-Tokyo Plasma Pod***
    - **Silhouette:** Low-slung sculpted pod hovering **`4 px` above the rail datum**, panoramic wrap-around canopy, split rear thruster fin, glowing underbelly levitation field casting cyan light onto the induction rails.
-   - **Palette:** Pearl-indigo shell `#cbd5e1` / `#1e1b4b`, electric cyan `#22d3ee`, neon magenta `#e879f9`, core white highlight `#f0f9ff`.
+   - **Palette:** Pearl white `#f6f3ec`, electric teal `#1aa8a4`, smoked glass `#1a2834`.
    - **Signature read:** Visible air-gap hover + bi-color cyan/magenta plasma trim.
 
 ### Cargo Wagon Archetypes (`6` Variants)

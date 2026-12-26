@@ -2602,12 +2602,13 @@ button:focus-visible,
 .map-glow {
   position: absolute;
   z-index: 15;
-  width: 54px;
-  height: 54px;
-  margin: -27px 0 0 -27px;
-  border-radius: 50%;
-  border: 3px solid #f5b83d;
-  box-shadow: 0 0 0 8px rgba(245, 184, 61, 0.28);
+  width: 18px;
+  height: 18px;
+  margin: -28px 0 0 -9px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #ffd24a;
+  border: 2px solid #232a45;
   pointer-events: none;
   animation: coach-pulse 1s ease-in-out infinite;
 }
@@ -2620,8 +2621,93 @@ button:focus-visible,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #38bdf8 0%, #fde68a 100%);
+  background:
+    radial-gradient(circle at 50% 30%, #fff7cc 0%, transparent 42%),
+    linear-gradient(180deg, #38bdf8 0%, #7dd3fc 46%, #fde68a 100%);
   color: #0f172a;
+}
+
+.splash-logo {
+  width: 92px;
+  height: 92px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  background: #fff;
+  border: 4px solid #b45309;
+  box-shadow: 0 8px 0 #92400e;
+}
+
+.splash-sub,
+.splash-load {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.offer-rail {
+  position: absolute;
+  right: 6px;
+  top: calc(var(--safe-top) + 168px);
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer-bubble {
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 4px;
+  border: 3px solid #232a45;
+  border-radius: 50%;
+  background: #fff6e3;
+  color: #1f2a4a;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.1;
+  box-shadow: 0 4px 0 rgba(35, 42, 69, 0.28);
+}
+
+.objective-row {
+  position: absolute;
+  top: calc(var(--safe-top) + 118px);
+  left: 8px;
+  right: 96px;
+  z-index: 18;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.city-play .goal-banner,
+.city-play .district-chip,
+.city-play .guide-card,
+.city-play .building-sheet,
+.city-play .train-card,
+.city-play .city-sheet,
+.city-play .dock-btn,
+.city-play .city-cash,
+.city-play .hud-gem-pill {
+  border: 3px solid #232a45;
+  background: #fff6e3;
+  box-shadow: 0 6px 0 rgba(35, 42, 69, 0.22), 0 10px 24px rgba(35, 42, 69, 0.16);
+}
+
+.city-play .dock-btn {
+  background: #3a93f0;
+  color: #fff;
+}
+
+.city-play .dock-btn.income {
+  background: #a24bf0;
+}
+
+.city-play .dock-btn.income {
+  border-color: #f5d0fe;
+  min-height: 68px;
 }
 
 .loading-splash h1 {
