@@ -40,12 +40,12 @@ import type { AdPortalId } from '../monetization/ads/types.ts';
 import { portalHidesIap, portalRequiresBreakAds } from '../monetization/ads/portalDetect.ts';
 import { isDebugMode } from './debugFlag.ts';
 import { CITY_BUILDINGS } from '../render/iso/IsoCity.ts';
+import { ui } from '../data/locales.ts';
+import { portraitSvg, speakerName } from './portraits.ts';
+import { TutorialDirector } from './TutorialDirector.ts';
 
 type ModalId = 'none' | 'offline' | 'daily' | 'ipo' | 'settings' | 'reward';
-type CoachStep = 'tap' | 'upgrade' | 'train' | 'boost' | 'done';
 type CitySheet = 'none' | 'upgrades' | 'shop' | 'crew' | 'goals' | 'ipo';
-
-const COACH_KEY = 'ironline_coach_v1';
 
 const ROLE_LABELS: Record<string, string> = {
   auto_dispatch: 'AUTO',
@@ -101,7 +101,7 @@ export class GameUI {
   private lastCashSeen = 0;
   private displayedCash = 0;
   private busyAction = false;
-  private coachStep: CoachStep = 'done';
+  private tutorial!: TutorialDirector;
   private readonly portal: AdPortalId;
   private citySheet: CitySheet = 'none';
   private lastDeckSignature = '';
@@ -163,7 +163,7 @@ export class GameUI {
     this.billing = billing;
     this.callbacks = callbacks;
     this.portal = callbacks.portal ?? billing.adPortal;
-    this.coachStep = this.readCoachStep();
+    this.tutorial = new TutorialDirector(engine);
 
     this.buildShell();
     this.bindEvents();
@@ -285,10 +285,15 @@ export class GameUI {
         <div class="map-glow hidden" id="map-glow"></div>
 
         <div class="guide-card hidden" id="coach-card" role="status">
-          <div class="guide-face" aria-hidden="true">👩‍✈️</div>
+          <div class="guide-face" id="coach-portrait" aria-hidden="true"></div>
           <div class="guide-copy">
-            <strong id="coach-title">Welcome, Stationmaster</strong>
-            <span id="coach-body">Tap the glowing station to begin.</span>
+            <strong id="coach-title">Clara Vance</strong>
+            <span id="coach-body">Morning, boss! Oakridge is all yours.</span>
+          </div>
+          <div class="guide-actions">
+            <button type="button" class="guide-skip" id="coach-skip">${ui('tutorial.skip')}</button>
+            <button type="button" class="guide-next" id="coach-next">${ui('btn.next')}</button>
+            <button type="button" class="guide-later hidden" id="coach-later">${ui('btn.later')}</button>
           </div>
         </div>
 
@@ -297,6 +302,11 @@ export class GameUI {
         <div class="reward-card hidden" id="reward-card"></div>
 
         <div class="city-sheet hidden" id="city-sheet">
+          <div class="sheet-tabs" id="sheet-tabs">
+            <button type="button" data-sheet-tab="tracks">Tracks</button>
+            <button type="button" data-sheet-tab="factories">Factory</button>
+            <button type="button" data-sheet-tab="managers">Crew</button>
+          </div>
           <div class="cards-scroll" id="cards-scroll"></div>
         </div>
 
@@ -411,6 +421,7 @@ export class GameUI {
       if (Math.hypot(dx, dy) > 6) this.dragMoved = true;
       if (this.dragMoved) {
         this.engine.panCamera(dx, dy);
+        this.tutorial.note('pan');
         this.dragLastX = e.clientX;
         this.dragLastY = e.clientY;
       }
@@ -431,6 +442,7 @@ export class GameUI {
         e.preventDefault();
         const rect = this.canvasEl.getBoundingClientRect();
         this.engine.zoomCamera(e.deltaY > 0 ? 0.92 : 1.08, e.clientX - rect.left, e.clientY - rect.top);
+        this.tutorial.note('zoom');
       },
       { passive: false },
     );
@@ -471,7 +483,32 @@ export class GameUI {
       void this.watchBoostAd();
     });
     this.districtChipEl.addEventListener('click', () => {
+      this.tutorial.noteMapOpened();
       this.cycleDistrict();
+    });
+    this.root.querySelector('#coach-skip')?.addEventListener('click', () => {
+      this.tutorial.skip();
+      this.syncCoach();
+    });
+    this.root.querySelector('#coach-next')?.addEventListener('click', () => {
+      this.tutorial.note('dismiss_bubble');
+      this.syncCoach();
+    });
+    this.root.querySelector('#coach-later')?.addEventListener('click', () => {
+      this.tutorial.note('dismiss_boost');
+      this.syncCoach();
+    });
+    this.coachEl.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      this.tutorial.note('dismiss_bubble');
+      this.syncCoach();
+    });
+    this.root.querySelector('#sheet-tabs')?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-sheet-tab]');
+      if (!btn) return;
+      this.activeTab = btn.dataset.sheetTab as TabId;
+      this.lastDeckSignature = '';
+      this.renderDeck(true);
     });
     this.goalBannerEl.addEventListener('click', () => {
       this.openCitySheet('upgrades');
@@ -534,6 +571,7 @@ export class GameUI {
       const raw = btn.dataset.bulk!;
       const mode: BulkMode = raw === 'MAX' ? 'MAX' : (Number(raw) as BulkMode);
       this.engine.setBulkMode(mode);
+      if (mode === 10 || mode === 100 || mode === 'MAX') this.tutorial.note('bulk');
       haptics.light();
       this.renderBulkBar();
       this.renderDeck(true);
@@ -622,6 +660,8 @@ export class GameUI {
     this.renderGoalBanner();
     this.renderFollowCard();
     this.renderBadges(snap);
+    this.tutorial.tick();
+    this.syncCoach();
     this.positionMapGlow();
 
     // UI cadence ~4 Hz. Never rebuild the whole deck unless the signature changed.
@@ -1296,7 +1336,7 @@ export class GameUI {
       if (res.ok) {
         haptics.light();
         this.flashCard(btn);
-        this.advanceCoach('upgrade');
+        this.tutorial.note('upgrade');
         this.openBuildingSheet(id);
       }
       this.renderDeck(true);
@@ -1726,36 +1766,9 @@ export class GameUI {
     return current + delta * 0.38;
   }
 
-  private readCoachStep(): CoachStep {
-    try {
-      const raw = localStorage.getItem(COACH_KEY);
-      if (raw === 'done' || raw === 'upgrade' || raw === 'tap' || raw === 'train' || raw === 'boost') return raw;
-    } catch {
-      /* private mode */
-    }
-    return this.engine.getState().stats.totalTaps > 0 ? 'upgrade' : 'tap';
-  }
-
-  private persistCoach(): void {
-    try {
-      localStorage.setItem(COACH_KEY, this.coachStep);
-    } catch {
-      /* ignore */
-    }
-  }
-
-  private advanceCoach(from: 'tap' | 'upgrade'): void {
-    if (from === 'tap' && this.coachStep === 'tap') {
-      this.coachStep = 'upgrade';
-    } else if (from === 'upgrade' && (this.coachStep === 'upgrade' || this.coachStep === 'tap')) {
-      this.coachStep = 'train';
-    }
-    this.persistCoach();
-    this.syncCoach();
-  }
-
   private syncCoach(): void {
-    if (this.coachStep === 'done') {
+    const view = this.tutorial.view();
+    if (!view.active) {
       this.coachEl.classList.add('hidden');
       this.tapHintEl.classList.toggle('hidden', this.tapHintDismissed);
       return;
@@ -1764,19 +1777,11 @@ export class GameUI {
     this.tapHintEl.classList.add('hidden');
     const title = this.coachEl.querySelector('#coach-title');
     const body = this.coachEl.querySelector('#coach-body');
-    if (this.coachStep === 'tap') {
-      if (title) title.textContent = 'Clara, your yardmaster';
-      if (body) body.textContent = 'Tap the glowing Pinecrest station to see its stats.';
-    } else if (this.coachStep === 'upgrade') {
-      if (title) title.textContent = 'Upgrade the station';
-      if (body) body.textContent = 'Buy the next level so trains earn more every trip.';
-    } else if (this.coachStep === 'train') {
-      if (title) title.textContent = 'Follow a train';
-      if (body) body.textContent = 'Tap a moving train to see its route, cargo, and destination.';
-    } else {
-      if (title) title.textContent = 'Optional x2 Income';
-      if (body) body.textContent = 'The purple boost is optional. Watch a video only if you want double pay.';
-    }
+    const portrait = this.coachEl.querySelector('#coach-portrait');
+    if (title) title.textContent = speakerName(view.speaker);
+    if (body) body.textContent = view.text;
+    if (portrait) portrait.innerHTML = portraitSvg(view.speaker);
+    this.coachEl.querySelector('#coach-later')?.classList.toggle('hidden', !view.optionalBoost);
     this.positionMapGlow();
   }
 
@@ -1788,11 +1793,8 @@ export class GameUI {
       this.engine.selectBuilding(null);
       this.buildingSheetEl.classList.add('hidden');
       this.renderFollowCard();
-      if (this.coachStep === 'train') {
-        this.coachStep = 'boost';
-        this.persistCoach();
-        this.syncCoach();
-      }
+      this.tutorial.note('follow');
+      this.syncCoach();
       return;
     }
     if (pick.type === 'building') {
@@ -1801,10 +1803,11 @@ export class GameUI {
       this.trainCardEl.classList.add('hidden');
       this.openCitySheet('none');
       this.openBuildingSheet(pick.building.id);
-      this.coachEl.classList.add('hidden');
-      if (this.coachStep === 'tap') this.advanceCoach('tap');
+      this.tutorial.noteStationOpened();
+      this.syncCoach();
       return;
     }
+    this.tutorial.note('rail_tap');
     this.engine.handleCanvasTap(clientX, clientY);
   }
 
@@ -1857,12 +1860,15 @@ export class GameUI {
     this.citySheet = sheet;
     this.buildingSheetEl.classList.add('hidden');
     this.trainCardEl.classList.add('hidden');
-    this.coachEl.classList.toggle('hidden', sheet !== 'none' || this.coachStep === 'done');
+    this.coachEl.classList.toggle('hidden', !this.tutorial.active);
     this.citySheetEl.classList.toggle('hidden', sheet === 'none');
     if (sheet === 'upgrades') this.activeTab = 'tracks';
     if (sheet === 'shop') this.activeTab = 'shop';
     if (sheet === 'crew') this.activeTab = 'managers';
-    if (sheet === 'goals') this.activeTab = 'contracts';
+    if (sheet === 'goals') {
+      this.activeTab = 'contracts';
+      this.tutorial.noteGoalsOpened();
+    }
     if (sheet === 'ipo') this.activeTab = 'prestige';
     this.lastDeckSignature = '';
     if (sheet !== 'none') this.renderDeck(true);
@@ -1876,7 +1882,6 @@ export class GameUI {
     }
     this.citySheetEl.classList.add('hidden');
     this.buildingSheetEl.classList.add('hidden');
-    this.coachEl.classList.add('hidden');
     this.trainCardEl.classList.remove('hidden');
     this.trainCardEl.innerHTML = `
       <div class="card-title">${escapeHtml(info.locoName)}</div>
@@ -1908,7 +1913,7 @@ export class GameUI {
   }
 
   private positionMapGlow(): void {
-    if (this.coachStep === 'done') {
+    if (!this.tutorial.active) {
       this.mapGlowEl.classList.add('hidden');
       return;
     }
@@ -1955,11 +1960,8 @@ export class GameUI {
       this.callbacks.onAdCompleted?.('boost_2x_4h', res.status === 'bypassed_no_ads');
       this.engine.activateBoostMinutes(240);
       this.showRewardResult('x2 Income activated', 'All deliveries pay double for 4 hours.');
-      if (this.coachStep === 'boost') {
-        this.coachStep = 'done';
-        this.persistCoach();
-        this.syncCoach();
-      }
+      this.tutorial.note('took_boost');
+      this.syncCoach();
     } else {
       this.callbacks.onAdCanceled?.('boost_2x_4h');
       this.showToast(res.message, 'warning');

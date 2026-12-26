@@ -1688,6 +1688,12 @@ export class GameEngine {
     return this.state;
   }
 
+  public grantTutorialReward(cash: number, gems: number): void {
+    if (cash > 0) this.creditCash(cash);
+    if (gems > 0 && Number.isFinite(gems)) this.state.gems += gems;
+    this.notifyListeners();
+  }
+
   public getBulkMode(): BulkMode {
     return this.bulkMode;
   }
