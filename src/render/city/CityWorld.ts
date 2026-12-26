@@ -435,7 +435,7 @@ export class CityWorld {
 
       if (building.kind === 'station') {
         const landmark = building.trackId === 'oak_t0';
-        const model = buildStationModel(1, landmark);
+        const model = buildStationModel(landmark ? 1 : 1, landmark);
         model.name = 'station-model';
         group.add(model);
         group.userData.stationLevel = 1;

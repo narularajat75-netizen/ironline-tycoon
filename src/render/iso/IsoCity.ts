@@ -169,7 +169,8 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[]; ribbons:
       wallDark: '#C9B79A',
     });
 
-    const loop = arc(cx, cy, 4.2, 0, Math.PI * 2, 28);
+    const loopR = region.id === 'oakridge' ? 5.6 : 4.2;
+    const loop = arc(cx, cy, loopR, 0, Math.PI * 2, 36);
     ribbons.push({ regionId: region.id, tiles: loop });
     ribbons.push({
       regionId: region.id,
@@ -177,7 +178,7 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[]; ribbons:
     });
 
     const stationSlots = [
-      { x: cx - 1.6, y: cy - 1.2, w: region.id === 'oakridge' ? 4 : 3, d: region.id === 'oakridge' ? 3 : 2 },
+      { x: cx - 2.2, y: cy - 1.8, w: region.id === 'oakridge' ? 4.4 : 3, d: region.id === 'oakridge' ? 3.4 : 2 },
       { x: d.originX + 4, y: d.originY + 4, w: 2, d: 2 },
       { x: d.originX + 13, y: d.originY + 5, w: 2, d: 2 },
       { x: d.originX + 12, y: d.originY + 13, w: 2, d: 2 },
@@ -202,11 +203,11 @@ function buildCity(): { buildings: CityBuilding[]; routes: CityRoute[]; ribbons:
 
       const station = { x: slot.x + slot.w * 0.5, y: slot.y + slot.d + 0.8 };
       const angle = Math.atan2(station.y - cy, station.x - cx);
-      const join = { x: cx + Math.cos(angle) * 4.2, y: cy + Math.sin(angle) * 4.2 };
+      const join = { x: cx + Math.cos(angle) * loopR, y: cy + Math.sin(angle) * loopR };
       const tiles = [
         yard,
-        { x: cx - 2.4, y: cy + 3.6 },
-        ...arc(cx, cy, 4.2, Math.PI * 0.65, angle, 10),
+        { x: cx - 2.8, y: cy + loopR * 0.72 },
+        ...arc(cx, cy, loopR, Math.PI * 0.15, angle > Math.PI * 0.15 ? angle : angle + Math.PI * 2, 14),
         join,
         station,
       ];
