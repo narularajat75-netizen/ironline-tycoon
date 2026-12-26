@@ -10,7 +10,19 @@ keystore.properties
 *.keystore
 *.p12
 *.mobileprovision
-ios/
+# Keep the Capacitor iOS project; ignore generated native artifacts.
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/CapApp-SPM/symlinks/
+ios/App/build/
+ios/DerivedData/
 android/
 .wrangler/
 coverage/
+build/
+playwright-report/
+test-results/
+blob-report/
+visual-artifacts/
+playwright/.cache/

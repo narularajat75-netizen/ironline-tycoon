@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildLocoMesh, buildWagonMesh } from './TrainLivery.ts';
 import { buildShopModel, buildStationModel, stationLevelFromTrackLevel } from './StationModels.ts';
 import { addTrackRibbon, curveFromTiles } from './TrackNetwork.ts';
@@ -83,21 +84,24 @@ export class CityWorld {
   private readonly people: THREE.Object3D[] = [];
   private readonly cars: THREE.Object3D[] = [];
   private lowPower = false;
+  private readonly softwareGl: boolean;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       alpha: false,
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: false,
     });
+    this.softwareGl = detectSoftwareGl(this.renderer);
+    this.lowPower = this.softwareGl;
     this.renderer.setClearColor(0xbfe3f2, 1);
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.1;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = !this.softwareGl;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
     this.scene.fog = new THREE.Fog(0xd5eef6, 42, 88);
@@ -117,8 +121,8 @@ export class CityWorld {
   }
 
   setLowPower(low: boolean): void {
-    this.lowPower = low;
-    this.renderer.shadowMap.enabled = !low;
+    this.lowPower = low || this.softwareGl;
+    this.renderer.shadowMap.enabled = !this.lowPower;
   }
 
   resize(width: number, height: number, dpr: number): void {
@@ -225,7 +229,7 @@ export class CityWorld {
     const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
     sun.position.set(-30, 45, 20);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(this.lowPower ? 1024 : 2048, this.lowPower ? 1024 : 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.left = -40;
     sun.shadow.camera.right = 40;
     sun.shadow.camera.top = 40;
@@ -251,7 +255,7 @@ export class CityWorld {
           root.traverse((obj) => {
             const mesh = obj as THREE.Mesh;
             if (mesh.isMesh) {
-              mesh.castShadow = true;
+              mesh.castShadow = false;
               mesh.receiveShadow = true;
             }
           });
@@ -384,10 +388,16 @@ export class CityWorld {
         road.receiveShadow = true;
         this.scene.add(road);
         const dashCount = Math.floor(Math.max(w, h) / 1.4);
+        const dashParts: THREE.BufferGeometry[] = [];
         for (let i = 0; i < dashCount; i++) {
-          const dash = new THREE.Mesh(new THREE.BoxGeometry(w > h ? 0.5 : 0.08, 0.02, w > h ? 0.08 : 0.5), mark);
-          dash.position.set(w > h ? x - w * 0.45 + i * 1.4 : x, 0.07, w > h ? z : z - h * 0.45 + i * 1.4);
-          this.scene.add(dash);
+          const dashGeo = new THREE.BoxGeometry(w > h ? 0.5 : 0.08, 0.02, w > h ? 0.08 : 0.5);
+          dashGeo.translate(w > h ? x - w * 0.45 + i * 1.4 : x, 0.07, w > h ? z : z - h * 0.45 + i * 1.4);
+          dashParts.push(dashGeo);
+        }
+        if (dashParts.length > 0) {
+          const merged = mergeGeometries(dashParts, false);
+          for (const part of dashParts) part.dispose();
+          if (merged) this.scene.add(new THREE.Mesh(merged, mark));
         }
       }
       const lamp = this.clone('lamp');
@@ -408,7 +418,7 @@ export class CityWorld {
     const treeKeys = ['tree', 'treeOak', 'pine'];
     for (let i = 0; i < 90; i++) {
       const key = treeKeys[i % treeKeys.length];
-      const tree = this.clone(key);
+      const tree = this.softwareGl ? makeSimpleTree(i) : this.clone(key);
       if (!tree) continue;
       const x = 2 + ((i * 7) % 42) + (i % 3) * 0.3;
       const z = 2 + ((i * 11) % 42);
@@ -419,9 +429,9 @@ export class CityWorld {
       this.scene.add(tree);
     }
     for (let i = 0; i < 16; i++) {
-      const bush = this.clone('bush');
+      const bush = this.softwareGl ? makeSimpleBush() : this.clone('bush');
       if (!bush) continue;
-      bush.position.set(15 + (i % 4) * 0.8, 0, 32.5 + Math.floor(i / 4) * 0.8);
+      bush.position.set(15 + (i % 4) * 0.8, this.softwareGl ? 0.22 : 0, 32.5 + Math.floor(i / 4) * 0.8);
       this.scene.add(bush);
     }
   }
@@ -486,7 +496,7 @@ export class CityWorld {
   private placeLife(): void {
     const carKeys = ['sedan', 'taxi', 'van'];
     for (let i = 0; i < 8; i++) {
-      const car = this.clone(carKeys[i % carKeys.length]);
+      const car = this.softwareGl ? makeSimpleCar(i) : this.clone(carKeys[i % carKeys.length]);
       if (!car) continue;
       car.userData.lane = i;
       this.scene.add(car);
@@ -674,4 +684,45 @@ export class CityWorld {
     );
     this.camera.lookAt(this.target.x, 0.4, this.target.z);
   }
+}
+
+function detectSoftwareGl(renderer: THREE.WebGLRenderer): boolean {
+  const gl = renderer.getContext();
+  const debug = gl.getExtension('WEBGL_debug_renderer_info');
+  const label = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) ?? '') : '';
+  return /swiftshader|llvmpipe|softpipe|software/i.test(label);
+}
+
+function makeSimpleTree(seed: number): THREE.Group {
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.11, 0.45, 5),
+    new THREE.MeshLambertMaterial({ color: 0x6b4a32 }),
+  );
+  trunk.position.y = 0.22;
+  const crown = new THREE.Mesh(
+    new THREE.ConeGeometry(0.42 + (seed % 3) * 0.05, 0.9, 6),
+    new THREE.MeshLambertMaterial({ color: seed % 2 === 0 ? 0x3f8f3a : 0x2f7a34 }),
+  );
+  crown.position.y = 0.85;
+  tree.add(trunk, crown);
+  return tree;
+}
+
+function makeSimpleBush(): THREE.Mesh {
+  return new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 6, 5),
+    new THREE.MeshLambertMaterial({ color: 0x3f8f3a }),
+  );
+}
+
+function makeSimpleCar(seed: number): THREE.Group {
+  const car = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.7, 0.28, 0.38),
+    new THREE.MeshLambertMaterial({ color: [0xd64545, 0xf0c14a, 0x3d7ad6, 0xf4f1ea][seed % 4] }),
+  );
+  body.position.y = 0.22;
+  car.add(body);
+  return car;
 }

@@ -2,6 +2,7 @@ import './ui/styles.css';
 import { GameEngine } from './game/GameEngine.ts';
 import { BillingService } from './monetization/BillingService.ts';
 import { adRevenueManager } from './monetization/AdRevenueManager.ts';
+import { installNativeAdMobBridge } from './monetization/nativeAdMobBridge.ts';
 import { GameUI } from './ui/GameUI.ts';
 import { AdDirector } from './monetization/ads/AdDirector.ts';
 import { CrazyGamesAdProvider } from './monetization/ads/CrazyGamesAdProvider.ts';
@@ -13,6 +14,8 @@ async function boot(): Promise<void> {
   if (!root) {
     throw new Error('Missing #app root element');
   }
+
+  await installNativeAdMobBridge();
 
   const billing = new BillingService();
   const engine = new GameEngine();

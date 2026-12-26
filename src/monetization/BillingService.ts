@@ -1312,9 +1312,16 @@ export class BillingService {
       this.billingAdapter = new MockSandboxBillingAdapter(config.sandboxOptions);
     }
 
+    const nativePlatform = cap?.getPlatform?.();
     if (config.customAdAdapter) {
       this.adAdapter = config.customAdAdapter;
       this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions, portal: 'sandbox' });
+    } else if (
+      (nativePlatform === 'ios' || nativePlatform === 'android') &&
+      cap?.Plugins?.AdMobRewarded
+    ) {
+      this.adAdapter = new AdMobRewardedAdAdapter(nativePlatform, cap.Plugins.AdMobRewarded);
+      this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions, portal: 'admob' });
     } else {
       this.adProvider = createAdProvider({ sandboxOptions: config.sandboxOptions });
       this.adAdapter = new ProviderAdAdapter(this.adProvider);

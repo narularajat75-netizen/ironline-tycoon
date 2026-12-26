@@ -1,0 +1,97 @@
+{
+  "schema": "ironline-economy-overlay-v1",
+  "purpose": "Recommended pacing numbers for Ironline Tycoon. Apply these in game data later; this file does not change live source.",
+  "simResult": {
+    "activeRedrock": "20.1m",
+    "activeNeoTokyo": "3.25d",
+    "casualNeoTokyo": "4.00d",
+    "adwatcherNeoTokyo": "1.67d"
+  },
+  "targets": {
+    "firstUpgradeSec": 10,
+    "earlyChoiceGapSec": [15, 30],
+    "redrockMinutes": [20, 40],
+    "neoTokyoDays": [3, 7]
+  },
+  "values": {
+    "starterCash": 28,
+    "offlineEfficiency": 0.55,
+    "prestigeThreshold": 80000000,
+    "managerRankGrowth": 2.05,
+    "regions": {
+      "oakridge": { "baseIncomeMultiplier": 1 },
+      "redrock": { "unlockCost": 4800000, "baseIncomeMultiplier": 2.2 },
+      "alpine": { "unlockCost": 1400000000, "baseIncomeMultiplier": 5.5 },
+      "neotokyo": { "unlockCost": 2400000000000, "baseIncomeMultiplier": 12 }
+    },
+    "tracks": {
+      "oak_t0": { "baseCost": 18, "costGrowth": 1.322, "baseIncomePerTrip": 2, "baseSpeed": 0.26 },
+      "oak_t1": { "unlockCost": 3200, "baseCost": 780, "costGrowth": 1.308, "baseIncomePerTrip": 6 },
+      "oak_t2": { "unlockCost": 180000, "baseCost": 16000, "costGrowth": 1.322, "baseIncomePerTrip": 10 },
+      "oak_t3": { "unlockCost": 920000, "baseCost": 140000, "costGrowth": 1.326, "baseIncomePerTrip": 28 },
+      "red_t0": { "unlockCost": 140000, "baseCost": 82000, "costGrowth": 1.318, "baseIncomePerTrip": 28 },
+      "red_t1": { "unlockCost": 980000, "baseCost": 640000, "costGrowth": 1.322, "baseIncomePerTrip": 78 },
+      "red_t2": { "unlockCost": 7600000, "baseCost": 5000000, "costGrowth": 1.326, "baseIncomePerTrip": 210 },
+      "red_t3": { "unlockCost": 58000000, "baseCost": 38000000, "costGrowth": 1.33, "baseIncomePerTrip": 560 },
+      "alp_t0": { "unlockCost": 48000000, "baseCost": 30000000, "costGrowth": 1.324, "baseIncomePerTrip": 190 },
+      "alp_t1": { "unlockCost": 360000000, "baseCost": 220000000, "costGrowth": 1.328, "baseIncomePerTrip": 520 },
+      "alp_t2": { "unlockCost": 2600000000, "baseCost": 1600000000, "costGrowth": 1.332, "baseIncomePerTrip": 1400 },
+      "alp_t3": { "unlockCost": 18000000000, "baseCost": 11000000000, "costGrowth": 1.338, "baseIncomePerTrip": 3600 },
+      "neo_t0": { "unlockCost": 14000000000, "baseCost": 8600000000, "costGrowth": 1.33, "baseIncomePerTrip": 1400 },
+      "neo_t1": { "unlockCost": 110000000000, "baseCost": 68000000000, "costGrowth": 1.334, "baseIncomePerTrip": 3800 },
+      "neo_t2": { "unlockCost": 820000000000, "baseCost": 520000000000, "costGrowth": 1.34, "baseIncomePerTrip": 9800 },
+      "neo_t3": { "unlockCost": 6200000000000, "baseCost": 3800000000000, "costGrowth": 1.346, "baseIncomePerTrip": 24000 }
+    },
+    "factories": {
+      "oak_sawmill": { "unlockCost": 1400, "baseCost": 680, "costGrowth": 1.46, "baseBonusPct": 0.08 },
+      "oak_grain_mill": { "unlockCost": 18000, "baseCost": 9200, "costGrowth": 1.48, "baseBonusPct": 0.1 },
+      "oak_foundry": { "unlockCost": 280000, "baseCost": 140000, "costGrowth": 1.52, "baseBonusPct": 0.1 },
+      "red_smelter": { "unlockCost": 180000, "baseCost": 120000, "costGrowth": 1.42, "baseBonusPct": 0.14 },
+      "red_refinery": { "unlockCost": 1400000, "baseCost": 980000, "costGrowth": 1.44, "baseBonusPct": 0.18 },
+      "red_forge": { "unlockCost": 9800000, "baseCost": 7200000, "costGrowth": 1.46, "baseBonusPct": 0.24 },
+      "alp_hydro": { "unlockCost": 36000000, "baseCost": 24000000, "costGrowth": 1.43, "baseBonusPct": 0.16 },
+      "alp_cryolab": { "unlockCost": 280000000, "baseCost": 190000000, "costGrowth": 1.45, "baseBonusPct": 0.22 },
+      "alp_optics": { "unlockCost": 1900000000, "baseCost": 1400000000, "costGrowth": 1.47, "baseBonusPct": 0.28 },
+      "neo_fab": { "unlockCost": 8000000000, "baseCost": 5400000000, "costGrowth": 1.44, "baseBonusPct": 0.18 },
+      "neo_photonics": { "unlockCost": 64000000000, "baseCost": 42000000000, "costGrowth": 1.46, "baseBonusPct": 0.24 },
+      "neo_fusion": { "unlockCost": 480000000000, "baseCost": 320000000000, "costGrowth": 1.48, "baseBonusPct": 0.3 }
+    },
+    "managers": {
+      "mgr_clara": { "hireCost": 2400 },
+      "mgr_hank": { "hireCost": 6500 },
+      "mgr_marta": { "hireCost": 24000 },
+      "mgr_diego": { "hireCost": 220000 },
+      "mgr_tessa": { "hireCost": 980000 },
+      "mgr_arjun": { "hireCost": 4500000 },
+      "mgr_lukas": { "hireCost": 42000000 },
+      "mgr_nina": { "hireCost": 180000000 },
+      "mgr_omar": { "hireCost": 320000000 },
+      "mgr_zoe": { "hireCost": 140000000 },
+      "mgr_kenji": { "hireCost": 7500000000 },
+      "mgr_hana": { "hireCost": 36000000000 }
+    },
+    "contracts": {
+      "ctr_first_haul": { "target": 50, "rewardCashMult": 6 },
+      "ctr_overdrive_sparks": { "target": 100, "rewardCashMult": 5 },
+      "ctr_yard_expansion": { "target": 22, "rewardCashMult": 7 },
+      "ctr_fleet_builder": { "target": 12, "rewardCashMult": 8 },
+      "ctr_express_boom": { "target": 180000, "rewardCashMult": 7 },
+      "ctr_century_haul": { "target": 300, "rewardCashMult": 12 },
+      "ctr_tap_frenzy": { "target": 360, "rewardCashMult": 8 },
+      "ctr_baron_scale": { "target": 100, "rewardCashMult": 14 }
+    },
+    "dailyRewards": {
+      "1": { "cashSeconds": 35 },
+      "2": { "cashSeconds": 70 },
+      "3": { "cashSeconds": 110 },
+      "4": { "cashSeconds": 160 },
+      "5": { "cashSeconds": 220 },
+      "6": { "cashSeconds": 300 },
+      "7": { "cashSeconds": 480 }
+    },
+    "ads": {
+      "boost_2x_4h": { "boostSeconds": 600, "boostDailyCap": 4 },
+      "instant_surge": { "surgeSeconds": 75, "surgeDailyCap": 3 }
+    }
+  }
+}
